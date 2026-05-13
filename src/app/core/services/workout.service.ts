@@ -147,8 +147,8 @@ export class WorkoutService {
 
       // Update data berat dan repetisi terakhir pada latihan
 
-      // Cek dan perbarui rekor pribadi (PR)
-      await this.exerciseService.updatePR(exerciseId, weight, reps);
+      // Cek dan perbarui data latihan serta rekor pribadi (PR)
+      await this.exerciseService.updateLastSetAndPR(exerciseId, weight, reps);
 
       // Update total volume sesi
       const setVolume = weight * reps;
