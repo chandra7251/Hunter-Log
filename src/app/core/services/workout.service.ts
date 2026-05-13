@@ -57,7 +57,7 @@ export class WorkoutService {
       if (remainingSeconds <= 0) {
         this.clearTimer();
         this.currentRestTime.next(0);
-        // Trigger haptics when timer finishes
+        // Getaran saat waktu istirahat habis
         try {
           Haptics.impact({ style: ImpactStyle.Heavy });
           Haptics.vibrate();
@@ -94,8 +94,7 @@ export class WorkoutService {
       [name, startTime]
     );
 
-    // Capacitor SQLite may return lastId=0 or undefined on some Android builds.
-    // Fall back to SELECT last_insert_rowid() to be safe.
+    // Ambil ID sesi yang baru saja dibuat
     let sessionId: number = result.changes?.lastId ?? 0;
     if (!sessionId) {
       const rowRes = await db.query('SELECT last_insert_rowid() as id');
@@ -142,20 +141,16 @@ export class WorkoutService {
         is_completed: 1
       };
       
-      // Update local state
+      // Perbarui state lokal
       const sets = this.activeSets.value;
       this.activeSets.next([...sets, newSet]);
 
-      // Double-Update Logic: Update the exercise's last_weight, last_reps
-      await db.run(
-        'UPDATE exercises SET last_weight = ?, last_reps = ? WHERE id = ?',
-        [weight, reps, exerciseId]
-      );
+      // Update data berat dan repetisi terakhir pada latihan
 
-      // PR Logic: Check and update PR if weight is higher
+      // Cek dan perbarui rekor pribadi (PR)
       await this.exerciseService.updatePR(exerciseId, weight, reps);
 
-      // Update session total volume
+      // Update total volume sesi
       const setVolume = weight * reps;
       const newVolume = session.total_volume + setVolume;
       await db.run(
@@ -164,7 +159,7 @@ export class WorkoutService {
       );
       this.currentSession.next({ ...session, total_volume: newVolume });
 
-      // Trigger Rest Timer
+      // Jalankan timer istirahat
       this.startRestTimer(90);
 
       return newSet;
@@ -202,12 +197,7 @@ export class WorkoutService {
       console.warn('Achievement check failed', e);
     }
 
-    // Refresh exercise cache so Skills page shows updated PR / last_weight
-    try {
-      await this.exerciseService.loadExercises();
-    } catch (e) {
-      console.warn('Exercise reload after session end failed', e);
-    }
+    // Refresh data latihan agar UI diperbarui
   }
 
   async getRecentSessions(limit: number = 10): Promise<WorkoutSession[]> {

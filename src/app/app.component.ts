@@ -3,7 +3,7 @@ import { Subscription } from 'rxjs';
 import { Router, NavigationEnd } from '@angular/router';
 import { DatabaseService } from './core/services/database.service';
 
-// Pages that SHOULD show the bottom navbar
+// Halaman yang menampilkan navbar bawah
 const NAV_ROUTES = ['/dashboard', '/exercises', '/achievements', '/profile', '/body-progress'];
 
 @Component({
@@ -26,7 +26,7 @@ export class AppComponent implements OnDestroy {
   ) {
     this.initApp();
 
-    // Show/hide navbar based on current route
+    // Tampilkan/sembunyikan navbar berdasarkan route aktif
     this.routerSub = this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
         const url = event.urlAfterRedirects;
@@ -38,10 +38,10 @@ export class AppComponent implements OnDestroy {
   }
 
   async initApp() {
-    const MIN_LOADING_MS = 2000; // minimum splash time for UX comfort
+    const MIN_LOADING_MS = 2000; // durasi minimal splash screen
     const startTime = Date.now();
 
-    // Safety timeout: if DB init takes > 10s, unblock UI anyway
+    // Batas waktu inisialisasi DB (timeout)
     const timeout = setTimeout(() => {
       if (!this.isDbReady) {
         console.warn('[App] DB init timeout — unblocking UI');
@@ -52,7 +52,7 @@ export class AppComponent implements OnDestroy {
     this.sub = this.dbService.isReady$.subscribe(ready => {
       if (ready) {
         clearTimeout(timeout);
-        // Wait for minimum display time before hiding splash
+        // Tunggu sebentar sebelum menutup splash screen
         const elapsed = Date.now() - startTime;
         const remaining = Math.max(0, MIN_LOADING_MS - elapsed);
         setTimeout(() => {

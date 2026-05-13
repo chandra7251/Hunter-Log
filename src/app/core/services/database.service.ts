@@ -22,17 +22,15 @@ export class DatabaseService {
       await this.platform.ready();
       console.log('[DB] Platform ready, platforms:', this.platform.platforms().join(','));
 
-      // ── v8 required: check consistency before any connection operation ────
-      // This prevents "connection already exists" errors on Android when the
-      // app is resumed from background.
+      // Cek konsistensi koneksi untuk menghindari error pada Android saat resume
       try {
         const consistency = await this.sqlite.checkConnectionsConsistency();
         console.log('[DB] Connections consistency:', consistency.result);
       } catch (ce) {
-        console.warn('[DB] checkConnectionsConsistency unavailable (web?):', ce);
+        console.warn('[DB] checkConnectionsConsistency tidak tersedia:', ce);
       }
 
-      // ── Connection management ─────────────────────────────────────────────
+      // Kelola koneksi database
       const isConn = (await this.sqlite.isConnection(DB_NAME, false)).result;
       if (isConn) {
         console.log('[DB] Re-using existing connection');
@@ -51,14 +49,13 @@ export class DatabaseService {
       await this.db.open();
       console.log('[DB] Connection opened successfully');
 
-      // ── Schema creation: one statement at a time, no wrapping transaction ─
+      // Buat tabel schema satu per satu
       for (let i = 0; i < SCHEMA_STATEMENTS.length; i++) {
         try {
           await this.db.execute(SCHEMA_STATEMENTS[i], false);
           console.log(`[DB] Schema ${i + 1}/${SCHEMA_STATEMENTS.length} OK`);
         } catch (schemaErr: any) {
-          // IF NOT EXISTS protects us; log and continue
-          console.error(`[DB] Schema ${i + 1} error (non-fatal):`, schemaErr?.message ?? schemaErr);
+          console.error(`[DB] Schema ${i + 1} error:`, schemaErr?.message ?? schemaErr);
         }
       }
 
@@ -82,12 +79,7 @@ export class DatabaseService {
   }
 
   /**
-   * Seeds default exercises using db.run() inside an explicit transaction.
-   * This is the most reliable seeding approach for Android with
-   * @capacitor-community/sqlite v8.
-   *
-   * Falls back to per-row INSERT OR IGNORE (no transaction) if the
-   * transaction API fails.
+   * Isi data latihan default jika tabel masih kosong.
    */
   private async seedExercisesIfEmpty() {
     // Check current count
@@ -179,9 +171,9 @@ export class DatabaseService {
       );
       let tableSql: string = tableRes.values?.[0]?.sql ?? '';
 
-      // ─── Migration 1: recreate table so session_id is nullable ───────────
+      // Migrasi 1: Ubah session_id agar boleh kosong (untuk fitur quick-log)
       if (tableSql.includes('session_id INTEGER NOT NULL')) {
-        console.log('[DB] Migration 1: recreating set_logs (nullable session_id + logged_at)');
+        console.log('[DB] Migrasi 1: memperbarui tabel set_logs');
         await this.db.execute(`
           CREATE TABLE IF NOT EXISTS set_logs_new (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -195,7 +187,7 @@ export class DatabaseService {
             FOREIGN KEY(exercise_id) REFERENCES exercises(id)
           )
         `, false);
-        // Preserve existing data (logged_at will be NULL for old rows — acceptable)
+
         await this.db.execute(
           `INSERT OR IGNORE INTO set_logs_new (id, session_id, exercise_id, set_index, weight, reps, is_completed)
            SELECT id, session_id, exercise_id, set_index, weight, reps, is_completed FROM set_logs`,
@@ -203,8 +195,8 @@ export class DatabaseService {
         );
         await this.db.execute(`DROP TABLE IF EXISTS set_logs`, false);
         await this.db.execute(`ALTER TABLE set_logs_new RENAME TO set_logs`, false);
-        console.log('[DB] Migration 1: done');
-        // Re-read sql after recreation
+        console.log('[DB] Migrasi 1: Selesai');
+
         tableRes = await this.db.query(
           `SELECT sql FROM sqlite_master WHERE type='table' AND name='set_logs'`
         );

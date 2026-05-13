@@ -3,7 +3,7 @@ import { BehaviorSubject } from 'rxjs';
 import { DatabaseService } from './database.service';
 import { MuscleRankService, MuscleRank, MUSCLE_RANK_ORDER } from './muscle-rank.service';
 
-// ─── TYPES ───────────────────────────────────────────────────────────────────
+// Tipe data untuk achievement
 export type AchievementRank = 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'SS' | 'SSS';
 export type AchievementCategory = 'awakening' | 'hunter' | 'volume' | 'pr' | 'streak' | 'muscle' | 'monarch';
 
@@ -35,7 +35,7 @@ export interface UnlockedAchievement {
   seen: number;
 }
 
-// ─── RANK META ────────────────────────────────────────────────────────────────
+// Metadata untuk Rank (warna, label, dll)
 export const RANK_META: Record<AchievementRank, { label: string; color: string; glow: string; bg: string }> = {
   F:   { label: 'F',   color: '#666666', glow: 'rgba(102,102,102,0.3)',  bg: 'rgba(102,102,102,0.06)' },
   E:   { label: 'E',   color: '#9e9e9e', glow: 'rgba(158,158,158,0.4)',  bg: 'rgba(158,158,158,0.08)' },
@@ -52,8 +52,7 @@ export const RANK_META: Record<AchievementRank, { label: string; color: string; 
 const rankGte = (stats: HunterStats, cat: string, target: MuscleRank) =>
   MUSCLE_RANK_ORDER[stats.muscleRanks[cat] ?? 'F'] >= MUSCLE_RANK_ORDER[target];
 
-// ─── ACHIEVEMENT DEFINITIONS ──────────────────────────────────────────────────
-// XP calibration: Rank D ≈ 30+ active days, Rank S ≈ 300+ active days
+// Daftar semua Achievement
 export const ALL_ACHIEVEMENTS: Achievement[] = [
 
   // ── AWAKENING ──────────────────────────────────────────────────────────────
@@ -350,7 +349,7 @@ export const ALL_ACHIEVEMENTS: Achievement[] = [
   },
 ];
 
-// ─── SERVICE ─────────────────────────────────────────────────────────────────
+// Service untuk mengelola achievement
 @Injectable({ providedIn: 'root' })
 export class AchievementService {
   justUnlocked$ = new BehaviorSubject<Achievement | null>(null);
@@ -423,7 +422,7 @@ export class AchievementService {
   private async buildStats(sessionVolume: number): Promise<HunterStats> {
     const db = this.dbService.getDb();
 
-    // Run all queries concurrently instead of sequentially
+    // Jalankan semua query secara bersamaan
     const [daysRes, volRes, prRes, streak, muscleRanks] = await Promise.all([
       db.query(`
         SELECT COUNT(DISTINCT date(logged_at)) as cnt
@@ -459,7 +458,7 @@ export class AchievementService {
       .reduce((sum, a) => sum + a.xp, 0);
   }
 
-  // Rank thresholds calibrated: Rank D ≈ 2-4 months serious training
+  // Tentukan Rank Hunter berdasarkan total XP
   getHunterRank(): AchievementRank {
     const xp = this.getTotalXP();
     if (xp >= 8000000) return 'SSS';

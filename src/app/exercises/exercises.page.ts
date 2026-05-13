@@ -19,7 +19,7 @@ export class ExercisesPage implements OnInit {
   exercises: Exercise[] = [];
   private allExercises: Exercise[] = [];
 
-  // ── Log Modal ────────────────────────────────────────────────────
+  // State untuk modal input latihan
   showLogModal  = false;
   modalExercise: Exercise | null = null;
   currentWeight = 20;
@@ -72,7 +72,7 @@ export class ExercisesPage implements OnInit {
       : this.allExercises.filter(e => e.category === this.selectedCategory);
   }
 
-  // ── Modal ─────────────────────────────────────────────────────────
+  // Fungsi Modal
   openLogModal(exercise: Exercise) {
     this.zone.run(() => {
       this.modalExercise = exercise;
@@ -96,7 +96,7 @@ export class ExercisesPage implements OnInit {
   adjustReps(delta: number) { this.currentReps = Math.max(1, this.currentReps + delta); }
   adjustSets(delta: number) { this.currentSets = Math.max(1, Math.min(10, this.currentSets + delta)); }
 
-  // ── Save sets ─────────────────────────────────────────────────────
+  // Simpan data set ke database
   async saveSet() {
     if (!this.modalExercise || this.isSaving) return;
     this.isSaving = true;
@@ -110,11 +110,10 @@ export class ExercisesPage implements OnInit {
     try {
       const db = this.dbService.getDb();
 
-      // 1. Update last_weight / last_reps + PR check in one atomic call.
-      //    Returns true if a new PR was set.
+      // 1. Update data terakhir dan cek rekor pribadi (PR)
       const isNewPR = await this.exerciseService.updateLastSetAndPR(ex.id, weight, reps);
 
-      // 2. Insert all sets
+      // 2. Simpan setiap set
       for (let i = 1; i <= sets; i++) {
         await db.run(
           `INSERT INTO set_logs (session_id, exercise_id, set_index, weight, reps, is_completed, logged_at)
@@ -123,13 +122,13 @@ export class ExercisesPage implements OnInit {
         );
       }
 
-      // 3. Invalidate muscle rank cache (new set may change 1RM rank)
+      // 3. Reset cache muscle rank
       this.muscleRankService.invalidateCache();
 
-      // 4. Check achievements (non-blocking)
+      // 4. Cek pencapaian (achievement)
       try { await this.achievementService.checkAll(weight * reps * sets); } catch (_) {}
 
-      // 5. Close modal and navigate to rest timer
+      // 5. Tutup modal dan pindah ke halaman rest timer
       this.zone.run(() => {
         this.showLogModal  = false;
         this.modalExercise = null;
