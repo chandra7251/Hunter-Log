@@ -59,10 +59,10 @@ export class DatabaseService {
         }
       }
 
-      // ── Migrations: fix set_logs if it still has the old NOT NULL session_id ─
+      // Jalankan migrasi jika diperlukan
       await this.runMigrations();
 
-      // ── Seed exercises ────────────────────────────────────────────────────
+      // Isi data latihan jika masih kosong
       await this.seedExercisesIfEmpty();
 
       this.zone.run(() => {
