@@ -1,0 +1,353 @@
+// ─── PAGE BACKGROUND ──────────────────────────────────────────────────
+.profile-bg {
+  --background: var(--ion-background-color);
+}
+
+// ─── HEADER ───────────────────────────────────────────────────────────
+.profile-header {
+  background: transparent;
+}
+
+.header-title {
+  font-size: 18px;
+  text-transform: uppercase;
+}
+
+.edit-btn {
+  --color: var(--system-blue);
+  font-size: 14px;
+  font-weight: 700;
+  gap: 4px;
+  ion-icon { font-size: 16px; filter: none; }
+}
+
+// ─── HERO / AVATAR ────────────────────────────────────────────────────
+.hero-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 24px 24px;
+  gap: 12px;
+
+  .avatar-ring {
+    width: 104px;
+    height: 104px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    border: 2.5px solid var(--system-blue);
+    border-radius: 50%;
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:active { transform: scale(0.93); }
+
+    .avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      overflow: hidden;
+      background: var(--ion-card-background);
+      border: 2px solid var(--ion-card-background);
+
+      &.avatar-photo {
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          border-radius: 50%;
+        }
+      }
+    }
+
+    .camera-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--system-blue);
+      border: 3px solid var(--ion-card-background);
+      z-index: 10;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+
+      ion-icon { font-size: 14px; color: #fff; }
+    }
+  }
+
+  .hero-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+
+    .username {
+      margin: 0;
+    }
+
+    .member-tag {
+      margin: 0;
+    }
+  }
+}
+
+// ─── STREAK BANNER ────────────────────────────────────────────────────
+.streak-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 16px 20px;
+  padding: 16px 20px;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .streak-fire { font-size: 36px; line-height: 1; flex-shrink: 0; }
+
+  .streak-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    .streak-number {
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .streak-label {
+      font-size: 11px;
+      margin-top: 2px;
+    }
+  }
+
+  .streak-badge {
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    box-shadow: var(--kinetic-shadow);
+  }
+
+  &.streak-empty-banner {
+    .streak-fire { font-size: 32px; }
+    .streak-content {
+      .streak-number { font-size: 28px; }
+    }
+    .streak-start-tip {
+      padding: 4px 10px;
+      background: rgba(0, 240, 255, 0.1);
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+  }
+}
+
+// ─── COMMON SECTION ───────────────────────────────────────────────────
+.section-label {
+  padding: 0 16px;
+  margin-top: 32px;
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--system-text);
+  letter-spacing: 0.2px;
+}
+
+.card {
+  margin: 0 16px 24px;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+// Utility: any div acting as a tappable button (Android touch-friendly)
+.tappable-card {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+
+  &:active {
+    transform: scale(0.97);
+    opacity: 0.85;
+  }
+}
+
+// ─── BIOMETRICS CARD ──────────────────────────────────────────────────
+.biometrics-card {
+  position: relative;
+  cursor: pointer;
+  background: var(--ion-card-background) !important;
+
+  &:active {
+    transform: scale(0.98);
+    box-shadow: none;
+  }
+
+  .bio-edit-hint {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .bio-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+
+    .bio-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+
+      .bio-icon-wrap {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+        ion-icon { font-size: 20px; }
+      }
+
+      .bio-value {
+        font-size: 22px;
+        line-height: 1;
+        margin-bottom: 2px;
+      }
+
+      .bio-unit {
+        font-size: 11px;
+        font-family: var(--system-font-mono);
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+    }
+
+    .bio-divider {
+      width: 1px;
+      height: 60px;
+    }
+  }
+}
+
+// ─── GOAL CARD ────────────────────────────────────────────────────────
+.goal-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: transform 0.1s;
+
+  &:active { transform: scale(0.98); box-shadow: none; }
+
+  .goal-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    .goal-emoji-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .goal-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      .goal-title {
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+    }
+  }
+
+  .goal-action {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    ion-icon { font-size: 16px; }
+  }
+}
+
+// ─── STATS GRID ───────────────────────────────────────────────────────
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 16px 24px;
+
+  .stat-card {
+    transition: transform 0.1s;
+    &:active { transform: scale(0.96); box-shadow: none; }
+  }
+}
+
+// ─── SETTINGS LIST ────────────────────────────────────────────────────
+.settings-list {
+  padding: 0;
+  overflow: hidden;
+  background: var(--ion-card-background) !important;
+
+  .settings-row {
+    cursor: pointer;
+    transition: background 0.1s;
+
+    &:active { background: var(--ion-background-color); }
+
+    .row-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .row-label { text-transform: uppercase; }
+  }
+
+  .danger {
+    &:active { background: rgba(255, 42, 42, 0.05); }
+    .row-icon {
+      background: rgba(255, 42, 42, 0.1);
+      border: 1px solid var(--system-red);
+      filter: drop-shadow(0 0 5px var(--system-red));
+    }
+  }
+}
+
+// ─── EXPORT INFO CARD ─────────────────────────────────────────────────
+.export-info-card {
+  background: rgba(10, 11, 16, 0.8) !important;
+
+  .info-item {
+    .info-title { text-transform: uppercase; }
+  }
+}

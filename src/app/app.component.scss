@@ -1,0 +1,266 @@
+// ─── APP INITIALIZING OVERLAY ────────────────────────────────────────
+@keyframes logo-pulse {
+  0%, 100% { transform: scale(1);   box-shadow: 0 0 0   0   rgba(0, 240, 255, 0.35); }
+  50%       { transform: scale(1.06); box-shadow: 0 0 32px 12px rgba(0, 240, 255, 0.20); }
+}
+
+@keyframes dot-bounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.3; }
+  40%           { transform: scale(1.0); opacity: 1;   }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+.app-initializing {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(ellipse at 50% 40%, #0d1117 0%, #080b10 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .init-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    animation: fade-in-up 0.4s ease both;
+  }
+
+  // ── Logo ──────────────────────────────────────────────────────
+  .init-logo-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .init-logo-ring {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0d1117, #131a22);
+      border: 2px solid var(--system-blue, #00f0ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: logo-pulse 2s ease-in-out infinite;
+
+      .init-logo-icon {
+        font-size: 40px;
+        color: var(--system-blue, #00f0ff);
+      }
+    }
+
+    .init-logo-glow {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,240,255,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+  }
+
+  // ── Title ─────────────────────────────────────────────────────
+  .init-title-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    .init-app-name {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      color: #ffffff;
+      font-family: var(--system-font-mono, monospace);
+      text-transform: uppercase;
+    }
+
+    .init-tagline {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      color: var(--system-blue, #00f0ff);
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+  }
+
+  // ── Dot progress ──────────────────────────────────────────────
+  .init-dots {
+    display: flex;
+    gap: 10px;
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--system-blue, #00f0ff);
+      animation: dot-bounce 1.4s ease-in-out infinite;
+
+      &:nth-child(1) { animation-delay: 0s; }
+      &:nth-child(2) { animation-delay: 0.2s; }
+      &:nth-child(3) { animation-delay: 0.4s; }
+    }
+  }
+}
+
+// ─── APP SHELL (wraps outlet + navbar) ───────────────────────────────
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+
+  ion-router-outlet {
+    flex: 1;
+    overflow: hidden;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+// ─── BOTTOM NAVBAR (System Theme) ────────────────────────────────────────────────
+.system-navbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  background: var(--ion-background-color);
+  border-top: 1px solid var(--system-border);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  z-index: 1000;
+  box-shadow: var(--kinetic-shadow);
+
+  // ── Nav Item ────────────────────────────────────────────────────
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    padding: 4px 2px;
+    border-radius: 14px;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+    position: relative;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+      transform: scale(0.92);
+      opacity: 0.75;
+    }
+
+    // ── Icon wrapper ──────────────────────────────────────────────
+    .nav-icon-wrap {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .nav-icon-off,
+      .nav-icon-on {
+        position: absolute;
+        font-size: 22px;
+        transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+      }
+
+      .nav-icon-off {
+        opacity: 1;
+        transform: scale(1);
+        color: var(--system-text-muted);
+      }
+
+      .nav-icon-on {
+        opacity: 0;
+        transform: scale(0.8);
+        color: var(--system-blue);
+        filter: none;
+      }
+    }
+
+    // ── Label ─────────────────────────────────────────────────────
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--system-text-muted);
+      transition: color 0.2s ease, text-shadow 0.2s ease;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    // ── Active state ──────────────────────────────────────────────
+    &.active {
+      .nav-icon-wrap {
+        .nav-icon-off {
+          opacity: 0;
+          transform: scale(1.2);
+        }
+        .nav-icon-on {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .nav-label {
+        color: var(--system-blue);
+        font-weight: 800;
+        text-shadow: none;
+      }
+    }
+  }
+
+  // ── Center "Enter Dungeon" button ──────────────────────────────────────────
+  .nav-center-item {
+    flex: 1.2;
+
+    .nav-center-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%; // Normal circle instead of diamond
+      background: var(--ion-background-color);
+      border: 1px solid var(--system-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--kinetic-shadow);
+      margin-bottom: 2px;
+      margin-top: -12px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+
+      ion-icon {
+        font-size: 26px;
+        color: var(--system-blue);
+        font-weight: bold;
+      }
+    }
+
+    .nav-label {
+      margin-top: 4px;
+      color: var(--system-blue);
+    }
+
+    &:active .nav-center-btn {
+      transform: scale(0.9);
+      box-shadow: var(--kinetic-shadow);
+      background: var(--ion-card-background);
+    }
+
+    &.active .nav-center-btn {
+      background: var(--ion-card-background);
+      box-shadow: var(--kinetic-shadow);
+    }
+  }
+}

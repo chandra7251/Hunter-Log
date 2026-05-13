@@ -1,37 +1,90 @@
 /*
  * App Global CSS
  * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
  */
 
-/* Core CSS required for Ionic components to work properly */
-@import "@ionic/angular/css/core.css";
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700;800&display=swap');
 
-/* Basic CSS for apps built with Ionic */
-@import "@ionic/angular/css/normalize.css";
-@import "@ionic/angular/css/structure.css";
-@import "@ionic/angular/css/typography.css";
-@import "@ionic/angular/css/display.css";
+:root {
+  --ion-font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Roboto", sans-serif;
+  --system-font-mono: 'JetBrains Mono', monospace;
+}
 
-/* Optional CSS utils that can be commented out */
-@import "@ionic/angular/css/padding.css";
-@import "@ionic/angular/css/float-elements.css";
-@import "@ionic/angular/css/text-alignment.css";
-@import "@ionic/angular/css/text-transformation.css";
-@import "@ionic/angular/css/flex-utils.css";
+* {
+  font-family: var(--ion-font-family);
+}
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+/* Shared Premium Card */
+.system-card {
+  background: var(--ion-card-background) !important;
+  border: 1px solid var(--system-border) !important;
+  border-radius: 16px !important; /* Smooth Apple-esque radius */
+  box-shadow: var(--kinetic-shadow) !important;
+  color: var(--system-text) !important;
+}
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import "@ionic/angular/css/palettes/dark.system.css";
+/* Shared System Title Glow */
+.system-title-glow {
+  color: var(--system-text);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+/* Tech numbers */
+.system-number {
+  font-family: var(--system-font-mono);
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+/* Add padding so routed pages aren't hidden by the fixed bottom navbar.
+   !important prevents utility classes like .ion-padding from overriding this. */
+ion-router-outlet ion-content {
+  --padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Ensure section titles have proper padding from the edges */
+.section-heading, .section-label, .section-title {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* Ensure Toasts always appear above modals */
+ion-toast {
+  --z-index: 99999 !important;
+  z-index: 99999 !important;
+}
+
+/* Force Dark Mode - override system light mode on Android */
+body {
+  --ion-background-color: #121212;
+  --ion-background-color-rgb: 18,18,18;
+  --ion-text-color: #ffffff;
+  --ion-text-color-rgb: 255,255,255;
+  --ion-card-background: #1E1E1E;
+  --ion-item-background: #1E1E1E;
+  --system-border: rgba(255, 255, 255, 0.1);
+  --system-card-bg: #1E1E1E;
+  --system-text: #F9FAFB;
+  --system-text-muted: #9CA3AF;
+  --kinetic-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --ion-color-step-50: #0d0d0d;
+  --ion-color-step-100: #1a1a1a;
+  --ion-color-step-150: #262626;
+  --ion-color-step-200: #333333;
+  --ion-color-step-250: #404040;
+  --ion-color-step-300: #4d4d4d;
+  --ion-color-step-350: #595959;
+  --ion-color-step-400: #666666;
+  --ion-color-step-450: #737373;
+  --ion-color-step-500: #808080;
+  --ion-color-step-550: #8c8c8c;
+  --ion-color-step-600: #999999;
+  --ion-color-step-650: #a6a6a6;
+  --ion-color-step-700: #b3b3b3;
+  --ion-color-step-750: #bfbfbf;
+  --ion-color-step-800: #cccccc;
+  --ion-color-step-850: #d9d9d9;
+  --ion-color-step-900: #e6e6e6;
+  --ion-color-step-950: #f2f2f2;
+}

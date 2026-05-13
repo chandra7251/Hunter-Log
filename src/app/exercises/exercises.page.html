@@ -1,0 +1,187 @@
+<ion-header class="ion-no-border premium-header">
+  <ion-toolbar color="transparent">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/dashboard" color="primary"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="header-title" style="font-weight: 600;">Skill Library</ion-title>
+  </ion-toolbar>
+  
+  <div class="search-container">
+    <div class="search-bar system-card">
+      <ion-icon name="search-outline" style="color: var(--system-text-muted);"></ion-icon>
+      <input type="text" [(ngModel)]="searchQuery" (input)="onSearchChange({detail: {value: searchQuery}})" placeholder="Cari skill...">
+    </div>
+  </div>
+
+  <!-- Category chips -->
+  <div class="segment-container" *ngIf="!searchQuery">
+    <div class="cat-chip-row">
+      <button
+        *ngFor="let cat of categories"
+        class="cat-chip"
+        [class.active]="selectedCategory === cat"
+        (click)="selectCategory(cat)">
+        {{ cat }}
+      </button>
+    </div>
+  </div>
+</ion-header>
+
+<ion-content class="ion-padding">
+  
+
+  <div class="exercise-feed">
+    
+    <div class="empty-feed" *ngIf="exercises.length === 0">
+      <div class="empty-icon-box">
+        <ion-icon name="warning-outline" style="color: var(--system-gold);"></ion-icon>
+      </div>
+      <p style="color: var(--system-text-muted);">Skill tidak ditemukan. Cari skill lain.</p>
+    </div>
+
+    <ion-card class="system-card library-card" *ngFor="let exercise of exercises">
+      <div class="card-content">
+
+        <!-- PR Trophy Badge -->
+        <div class="pr-trophy-badge" *ngIf="exercise.pr_weight > 0">
+          <ion-icon name="star"></ion-icon>
+        </div>
+
+        <div class="info-group" [class.has-pr]="exercise.pr_weight > 0">
+          <!-- Name row -->
+          <div class="name-row">
+            <h3>{{ exercise.name }}</h3>
+          </div>
+          <p class="equipment-label">Alat: {{ exercise.equipment }}</p>
+
+          <div class="stats-row">
+            <!-- PR pill -->
+            <div class="stat-pill pr-pill" *ngIf="exercise.pr_weight > 0">
+              <ion-icon name="star" class="pill-icon gold"></ion-icon>
+              <span class="label">REKOR (PR)</span>
+              <span class="value pr-value">
+                {{ exercise.pr_weight }}kg
+                <span class="pr-reps" *ngIf="exercise.pr_reps > 0">× {{ exercise.pr_reps }}</span>
+              </span>
+            </div>
+            <div class="stat-pill no-pr-pill" *ngIf="exercise.pr_weight === 0">
+              <ion-icon name="star-outline" class="pill-icon muted"></ion-icon>
+              <span class="label">REKOR</span>
+              <span class="value">—</span>
+            </div>
+
+            <!-- Last session pill -->
+            <div class="stat-pill last-pill" *ngIf="exercise.last_weight > 0">
+              <ion-icon name="time-outline" class="pill-icon blue"></ion-icon>
+              <span class="label">LAST LOG</span>
+              <span class="value">{{ exercise.last_weight }}kg × {{ exercise.last_reps }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADD BUTTON — pure (click), no routerLink -->
+        <button class="add-btn" (click)="openLogModal(exercise)">
+          <ion-icon name="add"></ion-icon>
+        </button>
+      </div>
+    </ion-card>
+
+    <!-- Bottom spacer for navbar -->
+    <div style="height: 130px; flex-shrink: 0;"></div>
+  </div>
+
+</ion-content>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     LOG SET BOTTOM-SHEET MODAL
+     Pure Angular/Ionic overlay — zero routing, zero navigation bugs
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="log-modal-backdrop" *ngIf="showLogModal" (click)="closeLogModal()"></div>
+
+<div class="log-modal-sheet system-card" *ngIf="showLogModal">
+
+  <!-- drag handle -->
+  <div class="sheet-handle"></div>
+
+  <!-- header -->
+  <div class="sheet-header">
+    <div>
+      <div class="sheet-tag">LOG SET</div>
+      <h2 class="sheet-title">{{ modalExercise?.name }}</h2>
+      <p class="sheet-sub" *ngIf="modalExercise?.last_weight! > 0">
+        Sebelumnya: {{ modalExercise?.last_weight }}kg × {{ modalExercise?.last_reps }}
+      </p>
+    </div>
+    <button class="sheet-close-btn" (click)="closeLogModal()">
+      <ion-icon name="close-outline"></ion-icon>
+    </button>
+  </div>
+
+  <!-- PR alert if current weight beats PR -->
+  <div class="sheet-pr-alert"
+       *ngIf="modalExercise && modalExercise.pr_weight > 0 && currentWeight > modalExercise.pr_weight">
+    <ion-icon name="flash" style="color: var(--system-gold);"></ion-icon>
+    <span>REKOR BARU DALAM JANGKAUAN! (+{{ (currentWeight - modalExercise.pr_weight).toFixed(1) }}kg)</span>
+  </div>
+
+  <!-- ── Weight stepper ── -->
+  <div class="sheet-block">
+    <div class="block-label">BEBAN (KG)</div>
+    <div class="stepper-row">
+      <button class="stepper-btn" (click)="adjustWeight(-2.5)">
+        <ion-icon name="remove"></ion-icon>
+      </button>
+      <div class="stepper-val system-number">{{ currentWeight }}</div>
+      <button class="stepper-btn" (click)="adjustWeight(2.5)">
+        <ion-icon name="add"></ion-icon>
+      </button>
+    </div>
+    <div class="chips-row">
+      <button class="chip system-number" (click)="adjustWeight(-5)">−5</button>
+      <button class="chip system-number" (click)="adjustWeight(1.25)">+1.25</button>
+      <button class="chip system-number" (click)="adjustWeight(2.5)">+2.5</button>
+      <button class="chip system-number" (click)="adjustWeight(5)">+5</button>
+    </div>
+  </div>
+
+  <!-- ── Sets stepper ── -->
+  <div class="sheet-block">
+    <div class="block-label">JUMLAH SET</div>
+    <div class="stepper-row">
+      <button class="stepper-btn" (click)="adjustSets(-1)">
+        <ion-icon name="remove"></ion-icon>
+      </button>
+      <div class="stepper-val system-number">{{ currentSets }}</div>
+      <button class="stepper-btn" (click)="adjustSets(1)">
+        <ion-icon name="add"></ion-icon>
+      </button>
+    </div>
+    <div class="chips-row">
+      <button class="chip system-number" (click)="currentSets = 1">1×</button>
+      <button class="chip system-number" (click)="currentSets = 3">3×</button>
+      <button class="chip system-number" (click)="currentSets = 4">4×</button>
+      <button class="chip system-number" (click)="currentSets = 5">5×</button>
+    </div>
+  </div>
+
+  <!-- ── Reps stepper ── -->
+  <div class="sheet-block">
+    <div class="block-label">REPETISI</div>
+    <div class="stepper-row">
+      <button class="stepper-btn" (click)="adjustReps(-1)">
+        <ion-icon name="remove"></ion-icon>
+      </button>
+      <div class="stepper-val system-number">{{ currentReps }}</div>
+      <button class="stepper-btn" (click)="adjustReps(1)">
+        <ion-icon name="add"></ion-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Save button ── -->
+  <button class="save-set-btn" (click)="saveSet()" [disabled]="isSaving">
+    <ion-icon name="checkmark-circle-outline" style="font-size: 20px;"></ion-icon>
+    <span>{{ isSaving ? 'MENYIMPAN...' : 'SIMPAN ' + currentSets + ' SET → REST' }}</span>
+  </button>
+
+</div>

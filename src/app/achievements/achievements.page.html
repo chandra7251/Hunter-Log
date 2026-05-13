@@ -1,0 +1,144 @@
+<ion-header class="ion-no-border achievements-header">
+  <ion-toolbar color="transparent">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/dashboard" text="" style="color: var(--system-blue);"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="header-title" style="font-weight: 600;">Quest Log</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="content-wrap" *ngIf="isReady">
+
+    <!-- ── HUNTER RANK HERO ──────────────────────────────────────── -->
+    <div class="rank-hero system-card" style="padding: 24px;">
+      <!-- Animated rank badge -->
+      <div class="rank-badge-wrap">
+        <div class="rank-badge"
+          [style.color]="rankMeta[hunterRank].color"
+          style="border: 2px solid currentColor; background: var(--ion-background-color);">
+          <div class="rank-scan-line"></div>
+          <span class="rank-label" style="font-size: 36px; font-weight: 700;">{{ rankMeta[hunterRank].label }}</span>
+          <span class="rank-title" style="font-size: 12px; font-weight: 600;">CLASS</span>
+        </div>
+      </div>
+
+      <!-- Hunter title + XP -->
+      <div class="rank-info" style="text-align: center; margin-top: 16px;">
+        <div class="hunter-title" style="font-size: 16px; font-weight: 600; color: var(--system-text);">{{ hunterRank }}-Rank Hunter</div>
+        <div class="xp-display" style="margin-top: 8px;">
+          <span class="xp-val system-number" style="font-size: 28px; color: var(--system-text);">{{ totalXP | number }}</span>
+          <span class="xp-label" style="color: var(--system-text-muted); font-size: 12px; font-weight: 600;"> EXP</span>
+        </div>
+        <div class="unlock-count" style="font-size: 11px; color: var(--system-text-muted); margin-top: 4px; font-weight: 600; text-transform: uppercase;">
+          {{ unlockedCount }} / {{ totalCount }} Quest Selesai
+        </div>
+
+        <!-- XP progress bar toward next rank -->
+        <div class="xp-bar-wrap" *ngIf="hunterRank !== 'SSS'" style="margin-top: 16px;">
+          <div class="xp-bar-track" style="height: 6px; background: var(--ion-color-step-100); border-radius: 3px; overflow: hidden; border: 1px solid var(--system-border);">
+            <div class="xp-bar-fill"
+              [style.width]="progressPct + '%'"
+              [style.background]="'linear-gradient(90deg, ' + rankMeta[hunterRank].color + ', ' + rankMeta[nextRankInfo.rank].color + ')'"
+              style="height: 100%;">
+            </div>
+          </div>
+          <div class="xp-bar-labels" style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; font-weight: 700;">
+            <span [style.color]="rankMeta[hunterRank].color">{{ rankMeta[hunterRank].label }}</span>
+            <span class="xp-remaining" style="color: var(--system-text-muted);">{{ (nextRankInfo.needed - nextRankInfo.current) | number }} EXP TO {{ rankMeta[nextRankInfo.rank].label }} CLASS</span>
+            <span [style.color]="rankMeta[nextRankInfo.rank].color">{{ rankMeta[nextRankInfo.rank].label }}</span>
+          </div>
+        </div>
+        <div class="max-rank-badge" *ngIf="hunterRank === 'SSS'" style="margin-top: 16px; color: var(--system-gold); font-weight: 700;">
+          MAXIMUM LEVEL REACHED
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CATEGORY FILTER TABS ──────────────────────────────────── -->
+    <div class="cat-scroll-wrap" style="margin-top: 24px; overflow-x: auto; padding-bottom: 8px;">
+      <div class="cat-tabs" style="display: flex; gap: 8px;">
+        <button
+          *ngFor="let cat of categories"
+          class="cat-tab system-card"
+          [class.active]="selectedCategory === cat.key"
+          (click)="selectCategory(cat.key)"
+          style="padding: 8px 16px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; transition: all 0.2s;">
+          <ion-icon [name]="cat.icon" style="font-size: 16px;"></ion-icon>
+          <span class="cat-label" style="font-size: 12px; font-weight: 600; text-transform: uppercase;">{{ cat.label }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── COUNT HEADER ──────────────────────────────────────────── -->
+    <div class="section-count" style="margin-top: 16px; margin-bottom: 16px; font-size: 14px; font-weight: 600;">
+      <span class="count-text system-number">{{ filteredUnlocked }} / {{ filteredTotal }}</span>
+      <span class="count-sub" style="font-size: 11px; color: var(--system-text-muted); text-transform: uppercase;"> Pencapaian</span>
+    </div>
+
+    <!-- ── ACHIEVEMENT GRID ──────────────────────────────────────── -->
+    <div class="achievement-grid" style="display: flex; flex-direction: column; gap: 12px;">
+
+      <div
+        class="achievement-card system-card"
+        *ngFor="let ach of displayList"
+        [class.unlocked]="ach.unlocked"
+        [class.locked]="!ach.unlocked"
+        [class.secret]="ach.secret && !ach.unlocked"
+        style="padding: 16px; position: relative; overflow: hidden; display: flex; gap: 16px; align-items: center;">
+
+        <!-- Rank pill -->
+        <div class="ach-rank-pill"
+          [style.color]="rankMeta[ach.rank].color"
+          [style.border-color]="rankMeta[ach.rank].color"
+          style="position: absolute; top: 12px; right: 12px; border: 1px solid; border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: 700;">
+          {{ ach.rank }}
+        </div>
+
+        <!-- Icon -->
+        <div class="ach-icon-wrap" [class.glow]="ach.unlocked" style="font-size: 32px; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+          <ion-icon [name]="ach.icon" *ngIf="!ach.secret || ach.unlocked"></ion-icon>
+          <ion-icon name="help" class="locked-icon" *ngIf="ach.secret && !ach.unlocked" style="color: rgba(255,255,255,0.2);"></ion-icon>
+        </div>
+
+        <!-- Text -->
+        <div class="ach-body" style="flex: 1;">
+          <div class="ach-title" *ngIf="!ach.secret || ach.unlocked" style="font-size: 16px; font-weight: 700; color: var(--system-text); margin-bottom: 4px;">{{ ach.title }}</div>
+          <div class="ach-title locked-title" *ngIf="ach.secret && !ach.unlocked" style="font-size: 16px; font-weight: 700; color: var(--system-text-muted); margin-bottom: 4px;">[RAHASIA]</div>
+
+          <div class="ach-desc" *ngIf="!ach.secret || ach.unlocked" style="font-size: 11px; color: var(--system-text-muted); margin-bottom: 8px;">{{ ach.description }}</div>
+          <div class="ach-desc" *ngIf="ach.secret && !ach.unlocked" style="font-size: 11px; color: var(--system-text-muted); margin-bottom: 8px;">Syarat tidak diketahui</div>
+
+          <!-- Lore text (only on unlocked) -->
+          <div class="ach-lore" *ngIf="ach.unlocked" style="font-size: 11px; font-style: italic; color: var(--system-text-muted); border-left: 2px solid var(--system-blue); padding-left: 8px;">
+            "{{ ach.lore }}"
+          </div>
+
+          <!-- Unlocked date -->
+          <div class="ach-date" *ngIf="ach.unlocked && ach.unlockedAt" style="font-size: 9px; color: var(--system-blue); margin-top: 8px; display: flex; align-items: center; gap: 4px; text-transform: uppercase; font-weight: 600;">
+            <ion-icon name="checkmark-circle"></ion-icon>
+            Selesai {{ formatDate(ach.unlockedAt) }}
+          </div>
+        </div>
+
+        <!-- XP badge -->
+        <div class="ach-xp system-number" [class.dim]="!ach.unlocked" style="position: absolute; bottom: 12px; right: 12px; font-size: 12px; font-weight: 700; color: var(--system-gold);">+{{ ach.xp | number }} EXP</div>
+
+        <!-- Unlock glow overlay -->
+        <div class="ach-unlock-glow" *ngIf="ach.unlocked" style="position: absolute; inset: 0; background: linear-gradient(135deg, transparent, var(--ion-color-step-100)); pointer-events: none; opacity: 0.2;"></div>
+
+      </div>
+    </div>
+
+    <!-- Bottom padding -->
+    <div style="height: 130px;"></div>
+
+  </div>
+
+  <!-- Loading state -->
+  <div class="loading-state" *ngIf="!isReady" style="text-align: center; padding: 60px;">
+    <div class="loading-rune" style="font-size: 40px; color: var(--system-blue);">⚡</div>
+    <p style="font-size: 12px; color: var(--system-text-muted); text-transform: uppercase; font-weight: 600; margin-top: 16px;">Memuat Data...</p>
+  </div>
+
+</ion-content>

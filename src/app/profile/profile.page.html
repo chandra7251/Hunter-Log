@@ -1,0 +1,359 @@
+<ion-header class="ion-no-border profile-header">
+  <ion-toolbar color="transparent">
+    <ion-title class="header-title system-title-glow">Player Identity</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- ─── HERO / AVATAR ──────────────────────────────────────── -->
+  <div class="hero-section">
+
+    <!-- Avatar with tap-to-change -->
+    <div class="avatar-ring" (click)="changeProfilePhoto()">
+      <!-- If user has a photo, show it -->
+      <div class="avatar avatar-photo" *ngIf="profilePhoto">
+        <img [src]="profilePhoto" alt="Foto Profil" />
+      </div>
+      <!-- Otherwise show initials -->
+      <div class="avatar" *ngIf="!profilePhoto">{{ initials }}</div>
+      <!-- Camera badge -->
+      <div class="camera-badge" style="background: var(--system-blue); border: 2px solid var(--ion-card-background);">
+        <ion-icon name="camera" style="color: #fff;"></ion-icon>
+      </div>
+    </div>
+
+    <div class="hero-text">
+      <h1 class="username" style="font-size: 24px; font-weight: 700;">{{ userName }}</h1>
+      <p class="member-tag"
+        style="color: var(--system-text-muted); text-transform: uppercase; font-size: 12px; font-weight: 600; letter-spacing: 1px;">
+        {{ hunterRank }}-Rank Hunter</p>
+    </div>
+
+  </div>
+
+  <div class="streak-banner system-card" *ngIf="streak > 0">
+    <div class="streak-fire"><ion-icon name="flame" style="color: var(--system-gold); font-size: 28px;"></ion-icon></div>
+    <div class="streak-content">
+      <span class="streak-number system-number" style="color: var(--system-gold);">{{ streak }}</span>
+      <span class="streak-label" style="color: var(--system-text-muted); text-transform: uppercase;">Hari
+        Berturut-turut!</span>
+    </div>
+    <div class="streak-badge" style="background: var(--system-gold); color: #fff; font-weight: 800;">AWAKENED!</div>
+  </div>
+  <div class="streak-banner streak-empty-banner system-card" *ngIf="streak === 0">
+    <div class="streak-fire" style="filter: grayscale(1); opacity: 0.5;"><ion-icon name="flame" style="color: var(--system-gold); font-size: 28px;"></ion-icon></div>
+    <div class="streak-content">
+      <span class="streak-number system-number" style="color: var(--system-text-muted);">0</span>
+      <span class="streak-label" style="color: var(--system-text-muted); text-transform: uppercase;">Streak Hari</span>
+    </div>
+    <div class="streak-start-tip" style="color: var(--system-blue); font-size: 12px; font-weight: 600;">Mulai latihan
+      hari ini yuk!</div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="!isReady" class="spinner-wrap" style="text-align: center; padding: 40px;">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+  </div>
+
+  <div *ngIf="isReady">
+
+    <!-- ─── BIOMETRICS CARD ───────────────────────────────────── -->
+    <div class="section-label">Status Tubuh</div>
+    <div class="card biometrics-card system-card" (click)="editProfile()">
+
+      <!-- Edit hint -->
+      <div class="bio-edit-hint"
+        style="color: var(--system-blue); font-size: 12px; text-transform: uppercase; font-weight: 600;">
+        <ion-icon name="create-outline"></ion-icon>
+        <span>Edit stats</span>
+      </div>
+
+      <div class="bio-row">
+
+        <!-- Height -->
+        <div class="bio-item">
+          <div class="bio-icon-wrap" style="background: var(--ion-color-step-100); color: var(--system-blue);">
+            <ion-icon name="resize-outline"></ion-icon>
+          </div>
+          <span class="bio-value system-number" style="color: var(--system-text);">{{ height ? height : '—' }}</span>
+          <span class="bio-unit" style="color: var(--system-text-muted);">{{ height ? 'cm' : '' }}</span>
+          <span class="bio-name"
+            style="font-size: 11px; color: var(--system-text-muted); text-transform: uppercase; font-weight: 600;">Tinggi</span>
+        </div>
+
+        <div class="bio-divider" style="background: var(--system-border);"></div>
+
+        <!-- Weight -->
+        <div class="bio-item">
+          <div class="bio-icon-wrap" style="background: var(--ion-color-step-100); color: #34c759;">
+            <ion-icon name="scale-outline"></ion-icon>
+          </div>
+          <span class="bio-value system-number" style="color: var(--system-text);">{{ weight ? weight : '—' }}</span>
+          <span class="bio-unit" style="color: var(--system-text-muted);">{{ weight ? 'kg' : '' }}</span>
+          <span class="bio-name"
+            style="font-size: 11px; color: var(--system-text-muted); text-transform: uppercase; font-weight: 600;">Berat</span>
+        </div>
+
+        <div class="bio-divider" style="background: var(--system-border);"></div>
+
+        <!-- BMI -->
+        <div class="bio-item">
+          <div class="bio-icon-wrap" style="background: var(--ion-color-step-100); color: var(--system-purple);">
+            <ion-icon name="body-outline"></ion-icon>
+          </div>
+          <span class="bio-value system-number" style="color: var(--system-text);">{{ bmi ? bmi : '—' }}</span>
+          <span class="bio-unit" style="color: var(--system-text-muted);">BMI</span>
+          <span class="bio-name"
+            style="font-size: 11px; color: var(--system-purple); text-transform: uppercase; font-weight: 600;">
+            {{ bmiLabel }}
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── GOAL CARD ─────────────────────────────────────────── -->
+    <div class="section-label">Goal Saat Ini</div>
+    <div class="card goal-card system-card tappable-card" routerLink="/body-progress" routerDirection="root"
+      button="true">
+      <div class=" goal-left">
+      <div class="goal-emoji-wrap" style="background: rgba(255, 215, 0, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex-shrink: 0;">
+        <ion-icon [name]="goalEmoji" style="font-size: 24px; color: var(--system-gold);"></ion-icon>
+      </div>
+      <div class="goal-text">
+        <span class="goal-title" style="color: var(--system-text); font-size: 16px;">{{ goalLabel }}</span>
+        <span class="goal-desc" style="color: var(--system-text-muted); font-size: 12px; font-weight: 500;">{{
+          goalDescription }}</span>
+      </div>
+    </div>
+    <div class="goal-action" style="color: var(--system-purple);">
+      <span class="change-label" style="font-size: 12px; font-weight: 600; text-transform: uppercase;">Ganti</span>
+      <ion-icon name="chevron-forward-outline"></ion-icon>
+    </div>
+  </div>
+
+  <!-- ─── STATS GRID ─────────────────────────────────────────── -->
+  <div class="section-label">Statistik Latihan</div>
+  <div class="stats-grid">
+
+    <div class="stat-card system-card"
+      style="padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
+      <div class="stat-icon" style="color: var(--system-blue); font-size: 24px;">
+        <ion-icon name="barbell-outline"></ion-icon>
+      </div>
+      <span class="stat-value system-number" style="font-size: 24px; color: var(--system-text);">{{ totalWorkouts
+        }}</span>
+      <span class="stat-name"
+        style="font-size: 11px; color: var(--system-text-muted); text-transform: uppercase; font-weight: 600; text-align: center;">Sesi
+        Selesai</span>
+    </div>
+
+    <div class="stat-card system-card"
+      style="padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
+      <div class="stat-icon" style="color: var(--system-gold); font-size: 24px;">
+        <ion-icon name="trending-up-outline"></ion-icon>
+      </div>
+      <span class="stat-value system-number" style="font-size: 20px; color: var(--system-text);">{{ totalVolumeDisplay
+        }}</span>
+      <span class="stat-name"
+        style="font-size: 11px; color: var(--system-text-muted); text-transform: uppercase; font-weight: 600; text-align: center;">Total
+        Angkatan</span>
+    </div>
+
+    <div class="stat-card system-card"
+      style="padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
+      <div class="stat-icon" style="color: var(--system-gold); font-size: 24px;">
+        <ion-icon name="trophy-outline"></ion-icon>
+      </div>
+      <span class="stat-value system-number" style="font-size: 24px; color: var(--system-text);">{{ prCount }}</span>
+      <span class="stat-name"
+        style="font-size: 11px; color: var(--system-text-muted); text-transform: uppercase; font-weight: 600; text-align: center;">Rekor
+        Pribadi</span>
+    </div>
+
+    <div class="stat-card system-card"
+      style="padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
+      <div class="stat-icon" style="color: #34c759; font-size: 24px;">
+        <ion-icon name="calendar-outline"></ion-icon>
+      </div>
+      <span class="stat-value system-number" style="font-size: 24px; color: var(--system-text);">{{ daysActive
+        }}</span>
+      <span class="stat-name"
+        style="font-size: 11px; color: var(--system-text-muted); text-transform: uppercase; font-weight: 600; text-align: center;">Hari
+        Aktif</span>
+    </div>
+
+  </div>
+
+  <!-- ─── SETTINGS ──────────────────────────────────────────── -->
+  <div class="section-label">System Settings</div>
+  <div class="card settings-list system-card">
+
+    <!-- Edit Profile -->
+    <div class="settings-row" (click)="editProfile()"
+      style="display: flex; justify-content: space-between; align-items: center; padding: 16px;">
+      <div class="row-left" style="display: flex; gap: 12px; align-items: center;">
+        <div class="row-icon" style="color: var(--system-blue); font-size: 20px;">
+          <ion-icon name="person-outline"></ion-icon>
+        </div>
+        <div class="row-text" style="display: flex; flex-direction: column;">
+          <span class="row-label" style="font-size: 14px; font-weight: 600; color: var(--system-text);">Edit
+            Profil</span>
+          <span class="row-sublabel" style="font-size: 11px; color: var(--system-text-muted);">Ganti nama, tinggi,
+            berat badan</span>
+        </div>
+      </div>
+      <div class="row-right">
+        <ion-icon name="chevron-forward-outline" style="color: var(--system-text-muted);"></ion-icon>
+      </div>
+    </div>
+
+    <div class="row-separator" style="height: 1px; background: var(--system-border); margin: 0 16px;"></div>
+
+    <!-- Change Photo -->
+    <div class="settings-row" (click)="changeProfilePhoto()"
+      style="display: flex; justify-content: space-between; align-items: center; padding: 16px;">
+      <div class="row-left" style="display: flex; gap: 12px; align-items: center;">
+        <div class="row-icon" style="color: var(--system-purple); font-size: 20px;">
+          <ion-icon name="camera-outline"></ion-icon>
+        </div>
+        <div class="row-text" style="display: flex; flex-direction: column;">
+          <span class="row-label" style="font-size: 14px; font-weight: 600; color: var(--system-text);">Ganti
+            Avatar</span>
+          <span class="row-sublabel" style="font-size: 11px; color: var(--system-text-muted);">Upload foto dari
+            galeri</span>
+        </div>
+      </div>
+      <div class="row-right">
+        <ion-icon name="chevron-forward-outline" style="color: var(--system-text-muted);"></ion-icon>
+      </div>
+    </div>
+
+    <div class="row-separator" style="height: 1px; background: var(--system-border); margin: 0 16px;"></div>
+
+    <!-- Tutorial / Panduan -->
+    <div class="settings-row" routerLink="/tutorial" routerDirection="root" 
+      style="display: flex; justify-content: space-between; align-items: center; padding: 16px; cursor: pointer;">
+      <div class="row-left" style="display: flex; gap: 12px; align-items: center;">
+        <div class="row-icon" style="color: #00f0ff; font-size: 20px;">
+          <ion-icon name="help-circle-outline"></ion-icon>
+        </div>
+        <div class="row-text" style="display: flex; flex-direction: column;">
+          <span class="row-label" style="font-size: 14px; font-weight: 600; color: var(--system-text);">Panduan
+            Penggunaan</span>
+          <span class="row-sublabel" style="font-size: 11px; color: var(--system-text-muted);">Cara pakai semua fitur
+            aplikasi</span>
+        </div>
+      </div>
+      <div class="row-right">
+        <ion-icon name="chevron-forward-outline" style="color: var(--system-text-muted);"></ion-icon>
+      </div>
+    </div>
+
+    <div class="row-separator" style="height: 1px; background: var(--system-border); margin: 0 16px;"></div>
+
+    <!-- Export -->
+    <div class="settings-row" (click)="exportDatabase()"
+      style="display: flex; justify-content: space-between; align-items: center; padding: 16px;">
+      <div class="row-left" style="display: flex; gap: 12px; align-items: center;">
+        <div class="row-icon" style="color: #34c759; font-size: 20px;">
+          <ion-icon name="download-outline"></ion-icon>
+        </div>
+        <div class="row-text" style="display: flex; flex-direction: column;">
+          <span class="row-label" style="font-size: 14px; font-weight: 600; color: var(--system-text);">Export
+            Data</span>
+          <span class="row-sublabel" style="font-size: 11px; color: var(--system-text-muted);">Backup data lu ke file
+            JSON</span>
+        </div>
+      </div>
+      <div class="row-right">
+        <ion-icon name="chevron-forward-outline" style="color: var(--system-text-muted);"></ion-icon>
+      </div>
+    </div>
+
+    <div class="row-separator" style="height: 1px; background: var(--system-border); margin: 0 16px;"></div>
+
+    <!-- Import -->
+    <div class="settings-row" (click)="triggerImport()"
+      style="display: flex; justify-content: space-between; align-items: center; padding: 16px; cursor: pointer;">
+      <div class="row-left" style="display: flex; gap: 12px; align-items: center;">
+        <div class="row-icon" style="color: var(--system-gold); font-size: 20px;">
+          <ion-icon name="cloud-upload-outline"></ion-icon>
+        </div>
+        <div class="row-text" style="display: flex; flex-direction: column;">
+          <span class="row-label" style="font-size: 14px; font-weight: 600; color: var(--system-text);">Import
+            Data</span>
+          <span class="row-sublabel" style="font-size: 11px; color: var(--system-text-muted);">Pulihkan data dari file JSON</span>
+        </div>
+      </div>
+      <div class="row-right">
+        <ion-icon name="chevron-forward-outline" style="color: var(--system-text-muted);"></ion-icon>
+      </div>
+    </div>
+    <input type="file" id="importFile" accept=".json" style="display: none;" (change)="handleImportFile($event)">
+
+    <div class="row-separator" style="height: 1px; background: var(--system-border); margin: 0 16px;"></div>
+
+    <!-- Reset / Danger -->
+    <div class="settings-row danger" (click)="resetApp()"
+      style="display: flex; justify-content: space-between; align-items: center; padding: 16px; cursor: pointer;">
+      <div class="row-left" style="display: flex; gap: 12px; align-items: center;">
+        <div class="row-icon" style="color: var(--ion-color-danger); font-size: 20px;">
+          <ion-icon name="trash-outline"></ion-icon>
+        </div>
+        <div class="row-text" style="display: flex; flex-direction: column;">
+          <span class="row-label" style="font-size: 14px; font-weight: 600; color: var(--ion-color-danger);">Hapus
+            Semua Data</span>
+          <span class="row-sublabel danger-sub" style="font-size: 11px; color: var(--ion-color-danger);">Hapus semua
+            data (Gak bisa di-undo)</span>
+        </div>
+      </div>
+      <div class="row-right">
+        <ion-icon name="chevron-forward-outline" style="color: var(--ion-color-danger);"></ion-icon>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── EXPORT INFO CARD ──────────────────────────────────── -->
+  <div class="section-label">Privasi Data</div>
+  <div class="card export-info-card system-card"
+    style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
+    <div class="info-item" style="display: flex; gap: 12px;">
+      <ion-icon name="shield-checkmark-outline" style="color: var(--system-gold); font-size: 24px;"></ion-icon>
+      <div class="info-text">
+        <div style="font-size: 14px; font-weight: 600; color: var(--system-text); margin-bottom: 4px;">Penyimpanan
+          Lokal 100%</div>
+        <div style="font-size: 11px; color: var(--system-text-muted); line-height: 1.4;">Data lu disimpen aman di hape
+          lu sendiri. Kita gak narik data lu ke server manapun, privasi 100% terjaga.</div>
+      </div>
+    </div>
+    <div class="info-divider" style="height: 1px; background: var(--system-border);"></div>
+    <div class="info-item" style="display: flex; gap: 12px;">
+      <span class="info-icon" style="color: #00f0ff; font-size: 24px;"><ion-icon name="cloud-upload-outline"></ion-icon></span>
+      <div class="info-text" style="display: flex; flex-direction: column;">
+        <span class="info-title" style="font-size: 14px; color: var(--system-text); font-weight: 600;">Ekspor Kapan
+          Aja</span>
+        <span class="info-desc" style="font-size: 11px; color: var(--system-text-muted);">Download data ke JSON buat
+          jaga-jaga kalo ganti HP.</span>
+      </div>
+    </div>
+    <div class="info-divider" style="height: 1px; background: var(--system-border);"></div>
+    <div class="info-item" style="display: flex; gap: 12px;">
+      <span class="info-icon" style="color: #00f0ff; font-size: 24px;"><ion-icon name="hardware-chip-outline"></ion-icon></span>
+      <div class="info-text" style="display: flex; flex-direction: column;">
+        <span class="info-title" style="font-size: 14px; color: var(--system-text); font-weight: 600;">Database
+          Lokal</span>
+        <span class="info-desc" style="font-size: 11px; color: var(--system-text-muted);">Pake SQLite, jadi auto
+          kenceng dan bisa offline.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom spacer for navbar -->
+  <div style="height: 130px;"></div>
+
+  </div>
+
+</ion-content>

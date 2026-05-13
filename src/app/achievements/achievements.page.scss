@@ -1,0 +1,144 @@
+// ─── BASE ─────────────────────────────────────────────────────────────────
+.achievements-header {
+  padding-top: 12px;
+  ion-toolbar {
+    --background: transparent;
+    --border-width: 0;
+  }
+
+  .header-title {
+    font-size: 18px;
+    letter-spacing: -0.3px;
+  }
+}
+
+.content-wrap {
+  padding: 24px 16px 0;
+}
+
+// ─── HUNTER RANK HERO ────────────────────────────────────────────────────────
+
+.rank-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  position: relative;
+}
+
+// Rank badge
+.rank-badge-wrap {
+  flex-shrink: 0;
+}
+
+.rank-badge {
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  animation: rank-pulse 3s ease-in-out infinite;
+
+  .rank-scan-line {
+    display: none;
+  }
+}
+
+@keyframes rank-pulse {
+  0%, 100% { filter: none; }
+  50%       { filter: none; }
+}
+
+.max-rank-badge {
+  animation: none;
+}
+
+// ─── CATEGORY TABS ────────────────────────────────────────────────────────────
+
+.cat-scroll-wrap {
+  margin: 20px -16px 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.cat-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 16px;
+  width: max-content;
+}
+
+.cat-tab {
+  cursor: pointer;
+  white-space: nowrap;
+
+  &.active {
+    background: var(--ion-card-background) !important;
+    border-color: var(--system-border) !important;
+    box-shadow: var(--kinetic-shadow);
+  }
+
+  &:active { transform: scale(0.95); }
+}
+
+// ─── ACHIEVEMENT GRID ─────────────────────────────────────────────────────────
+
+.achievement-card {
+  transition: transform 0.1s;
+
+  &:active { transform: scale(0.98); }
+
+  // Unlocked state
+  &.unlocked {
+    border-color: var(--system-border) !important;
+    background: var(--ion-card-background) !important;
+    box-shadow: var(--kinetic-shadow) !important;
+  }
+
+  // Locked state
+  &.locked {
+    opacity: 0.55;
+  }
+
+  // Secret locked: extra dim
+  &.secret {
+    opacity: 0.3;
+    filter: grayscale(80%);
+  }
+
+  // Left accent line
+  &.unlocked::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--rank-color, #fff);
+    border-radius: 3px 0 0 3px;
+    box-shadow: none;
+  }
+}
+
+.ach-unlock-glow {
+  animation: none;
+}
+
+@keyframes shimmer {
+  0%   { opacity: 0; transform: translateX(-100%); }
+  40%  { opacity: 1; }
+  60%  { opacity: 0; }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+
+// ─── LOADING STATE ────────────────────────────────────────────────────────────
+@keyframes blink-blue {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 10px var(--system-blue)); }
+  50% { opacity: 0.5; filter: drop-shadow(0 0 2px var(--system-blue)); }
+}

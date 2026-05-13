@@ -1,3 +1,69 @@
 <ion-app>
+  <!-- DB not ready: show fullscreen branded loading -->
+  <div class="app-initializing" *ngIf="!isDbReady">
+    <div class="init-content">
+      <div class="init-logo-wrap">
+        <div class="init-logo-ring">
+          <ion-icon name="barbell" class="init-logo-icon"></ion-icon>
+        </div>
+        <div class="init-logo-glow"></div>
+      </div>
+      <div class="init-title-wrap">
+        <h1 class="init-app-name">LOG HUNTER</h1>
+        <p class="init-tagline">Hunter Fitness System</p>
+      </div>
+      <div class="init-dots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </div>
+  </div>
+
   <ion-router-outlet></ion-router-outlet>
+
+  <!-- ── BOTTOM NAVBAR ── -->
+  <nav class="bottom-nav system-navbar" *ngIf="isDbReady && showNav">
+    <a class="nav-item" routerLink="/dashboard" routerDirection="root" routerLinkActive="active">
+      <div class="nav-icon-wrap">
+        <ion-icon name="stats-chart-outline" class="nav-icon-off"></ion-icon>
+        <ion-icon name="stats-chart" class="nav-icon-on"></ion-icon>
+      </div>
+      <span class="nav-label">Status</span>
+    </a>
+
+    <a class="nav-item" routerLink="/exercises" routerDirection="root" routerLinkActive="active">
+      <div class="nav-icon-wrap">
+        <ion-icon name="flash-outline" class="nav-icon-off"></ion-icon>
+        <ion-icon name="flash" class="nav-icon-on"></ion-icon>
+      </div>
+      <span class="nav-label">Skills</span>
+    </a>
+
+    <a class="nav-item nav-center-item"
+       routerLink="/exercises"
+       routerDirection="root"
+       routerLinkActive="active">
+      <div class="nav-center-btn">
+        <ion-icon name="barbell"></ion-icon>
+      </div>
+      <span class="nav-label">Dungeon</span>
+    </a>
+
+    <a class="nav-item" routerLink="/achievements" routerDirection="root" routerLinkActive="active">
+      <div class="nav-icon-wrap">
+        <ion-icon name="trophy-outline" class="nav-icon-off"></ion-icon>
+        <ion-icon name="trophy" class="nav-icon-on"></ion-icon>
+      </div>
+      <span class="nav-label">Quest</span>
+    </a>
+
+    <a class="nav-item" routerLink="/profile" routerDirection="root" routerLinkActive="active">
+      <div class="nav-icon-wrap">
+        <ion-icon name="person-outline" class="nav-icon-off"></ion-icon>
+        <ion-icon name="person" class="nav-icon-on"></ion-icon>
+      </div>
+      <span class="nav-label">Player</span>
+    </a>
+  </nav>
 </ion-app>

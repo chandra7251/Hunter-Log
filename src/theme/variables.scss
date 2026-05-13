@@ -1,2 +1,65 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+:root {
+  /**
+   * Apple-esque Design System (Kinetic)
+   */
+  --ion-font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Roboto", sans-serif;
+  
+  /* Primary Colors */
+  --ion-color-primary: #007aff; /* Apple Blue */
+  --ion-color-primary-rgb: 0,122,255;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255,255,255;
+  --ion-color-primary-shade: #006ce0;
+  --ion-color-primary-tint: #1a87ff;
+
+  /* Card and General UI */
+  --ion-card-border-radius: 20px;
+  --ion-item-border-radius: 12px;
+  --ion-border-radius: 14px;
+  
+  /* Shadows for depth */
+  --kinetic-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  
+  /* Backgrounds (Dark Mode forced to Root for now as requested) */
+  --ion-background-color: #121212;
+  --ion-background-color-rgb: 18,18,18;
+  --ion-card-background: #1E1E1E;
+  --ion-item-background: #1E1E1E;
+
+  /* Custom Hunter Palette */
+  --system-blue: #4F46E5;
+  --system-purple: #8B5CF6;
+  --system-gold: #D97706;
+  --system-red: #EF4444;
+  --system-green: #10B981;
+  
+  --system-border: rgba(255, 255, 255, 0.1);
+  --system-card-bg: #1E1E1E;
+  --system-text: #F9FAFB;
+  --system-text-muted: #9CA3AF;
+  --kinetic-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+  /* Text Colors */
+  --ion-text-color: #ffffff;
+  --ion-text-color-rgb: 255,255,255;
+
+  --ion-color-step-50: #0d0d0d;
+  --ion-color-step-100: #1a1a1a;
+  --ion-color-step-150: #262626;
+  --ion-color-step-200: #333333;
+  --ion-color-step-250: #404040;
+  --ion-color-step-300: #4d4d4d;
+  --ion-color-step-350: #595959;
+  --ion-color-step-400: #666666;
+  --ion-color-step-450: #737373;
+  --ion-color-step-500: #808080;
+  --ion-color-step-550: #8c8c8c;
+  --ion-color-step-600: #999999;
+  --ion-color-step-650: #a6a6a6;
+  --ion-color-step-700: #b3b3b3;
+  --ion-color-step-750: #bfbfbf;
+  --ion-color-step-800: #cccccc;
+  --ion-color-step-850: #d9d9d9;
+  --ion-color-step-900: #e6e6e6;
+  --ion-color-step-950: #f2f2f2;
+}

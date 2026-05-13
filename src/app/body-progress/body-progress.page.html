@@ -1,0 +1,269 @@
+<ion-header class="ion-no-border premium-header">
+  <ion-toolbar color="transparent">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/dashboard" style="color: var(--system-blue);" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title class="header-title system-title-glow" style="text-transform: uppercase;">Vessel Refinement</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openGoalSetup()" class="setup-btn" style="color: var(--system-blue);">
+        <ion-icon name="settings-outline" slot="icon-only" style="filter: drop-shadow(0 0 5px var(--system-blue));"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="goal-overlay" *ngIf="showGoalSetup" (click)="cancelGoalSetup()" style="position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; display: flex; align-items: flex-end; backdrop-filter: blur(5px); padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));">
+    <div class="goal-sheet system-card" (click)="$event.stopPropagation()" style="width: 100%; border-radius: 20px 20px 0 0; border-bottom: none; padding: 24px; max-height: calc(90vh - 72px); overflow-y: auto;">
+
+      <div class="sheet-handle" style="width: 40px; height: 4px; background: rgba(0, 240, 255, 0.3); border-radius: 2px; margin: 0 auto 20px;"></div>
+      <h2 class="sheet-title system-title-glow" style="margin: 0; font-size: 18px; color: #fff;">Vessel Goal Setup</h2>
+      <p class="sheet-sub" style="font-family: var(--system-font-mono); font-size: 11px; color: rgba(255, 255, 255, 0.5); margin: 4px 0 24px;">Pilih target fitness lu sekarang.</p>
+
+      <!-- Goal type picker -->
+      <div class="goal-options" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="goal-option system-card"
+             [class.selected]="selectedGoal === 'bulking'"
+             (click)="selectedGoal = 'bulking'"
+             style="padding: 16px; display: flex; align-items: center; gap: 16px; cursor: pointer;">
+            <div class="option-emoji" style="font-size: 24px; color: var(--system-blue); filter: drop-shadow(0 0 5px var(--system-blue));">
+              <ion-icon name="trending-up-outline"></ion-icon>
+            </div>
+          <div class="option-text" style="flex: 1;">
+            <span class="option-title system-title-glow" style="display: block; font-size: 14px; color: #fff;">Power Accumulation (Bulking)</span>
+            <span class="option-desc" style="display: block; font-family: var(--system-font-mono); font-size: 10px; color: rgba(255, 255, 255, 0.5);">Tambah massa otot dan berat badan</span>
+          </div>
+          <div class="option-check" *ngIf="selectedGoal === 'bulking'" style="color: var(--system-blue); filter: drop-shadow(0 0 5px var(--system-blue));">
+            <ion-icon name="checkmark-circle"></ion-icon>
+          </div>
+        </div>
+
+        <div class="goal-option system-card"
+             [class.selected]="selectedGoal === 'cutting'"
+             (click)="selectedGoal = 'cutting'"
+             style="padding: 16px; display: flex; align-items: center; gap: 16px; cursor: pointer;">
+            <div class="option-emoji" style="font-size: 24px; color: var(--system-red); filter: drop-shadow(0 0 5px var(--system-red));">
+              <ion-icon name="flame-outline"></ion-icon>
+            </div>
+          <div class="option-text" style="flex: 1;">
+            <span class="option-title system-title-glow" style="display: block; font-size: 14px; color: #fff;">Mass Reduction (Cutting)</span>
+            <span class="option-desc" style="display: block; font-family: var(--system-font-mono); font-size: 10px; color: rgba(255, 255, 255, 0.5);">Bakar lemak, pertahankan otot</span>
+          </div>
+          <div class="option-check" *ngIf="selectedGoal === 'cutting'" style="color: var(--system-blue); filter: drop-shadow(0 0 5px var(--system-blue));">
+            <ion-icon name="checkmark-circle"></ion-icon>
+          </div>
+        </div>
+
+        <div class="goal-option system-card"
+             [class.selected]="selectedGoal === 'recomposition'"
+             (click)="selectedGoal = 'recomposition'"
+             style="padding: 16px; display: flex; align-items: center; gap: 16px; cursor: pointer;">
+            <div class="option-emoji" style="font-size: 24px; color: var(--system-purple); filter: drop-shadow(0 0 5px var(--system-purple));">
+              <ion-icon name="shield-half-outline"></ion-icon>
+            </div>
+          <div class="option-text" style="flex: 1;">
+            <span class="option-title system-title-glow" style="display: block; font-size: 14px; color: #fff;">Recomposition</span>
+            <span class="option-desc" style="display: block; font-family: var(--system-font-mono); font-size: 10px; color: rgba(255, 255, 255, 0.5);">Bikin otot sambil bakar lemak barengan</span>
+          </div>
+          <div class="option-check" *ngIf="selectedGoal === 'recomposition'" style="color: var(--system-blue); filter: drop-shadow(0 0 5px var(--system-blue));">
+            <ion-icon name="checkmark-circle"></ion-icon>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weight inputs (only for bulking / cutting) -->
+      <div class="weight-inputs" *ngIf="selectedGoal !== 'recomposition'" style="margin-top: 24px; display: flex; flex-direction: column; gap: 16px;">
+        <div class="wi-row" style="display: flex; justify-content: space-between; align-items: center;">
+          <label class="wi-label" style="font-family: var(--system-font-mono); font-size: 12px; font-weight: 700; color: #fff; text-transform: uppercase;">Berat Awal</label>
+          <div class="wi-field" style="display: flex; align-items: center; background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; padding: 4px 12px;">
+            <input type="number" [(ngModel)]="startWeightInput" placeholder="Contoh: 65" class="wi-input system-number" style="background: transparent; border: none; color: var(--system-blue); width: 80px; font-size: 18px; outline: none;">
+            <span class="wi-unit" style="font-family: var(--system-font-mono); font-size: 10px; color: rgba(255, 255, 255, 0.5);">kg</span>
+          </div>
+        </div>
+        <div class="wi-row" style="display: flex; justify-content: space-between; align-items: center;">
+          <label class="wi-label" style="font-family: var(--system-font-mono); font-size: 12px; font-weight: 700; color: #fff; text-transform: uppercase;">Target Berat</label>
+          <div class="wi-field" style="display: flex; align-items: center; background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; padding: 4px 12px;">
+            <input type="number" [(ngModel)]="targetWeightInput"
+                   [placeholder]="selectedGoal === 'bulking' ? 'Contoh: 75' : 'Contoh: 58'"
+                   class="wi-input system-number" style="background: transparent; border: none; color: var(--system-blue); width: 80px; font-size: 18px; outline: none;">
+            <span class="wi-unit" style="font-family: var(--system-font-mono); font-size: 10px; color: rgba(255, 255, 255, 0.5);">kg</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="recomp-note" *ngIf="selectedGoal === 'recomposition'" style="margin-top: 24px; padding: 12px; background: rgba(138, 43, 226, 0.1); border: 1px solid rgba(138, 43, 226, 0.3); border-radius: 8px; display: flex; gap: 12px; align-items: flex-start;">
+        <ion-icon name="information-circle-outline" style="color: var(--system-purple); font-size: 20px;"></ion-icon>
+        <p style="margin: 0; font-family: var(--system-font-mono); font-size: 10px; color: rgba(255, 255, 255, 0.7); line-height: 1.4;">Buat recomposition, patokannya bukan cuma berat badan. Rajin log berat lu buat liat tren perubahan komposisi tubuh.</p>
+      </div>
+
+      <div class="sheet-actions" style="display: flex; gap: 12px; margin-top: 32px;">
+        <button class="btn-cancel" (click)="cancelGoalSetup()" style="flex: 1; padding: 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-family: var(--system-font-mono); font-weight: 700; text-transform: uppercase;">Batal</button>
+        <button class="btn-save system-title-glow" (click)="saveGoalSetup()" style="flex: 2; padding: 12px; border-radius: 8px; background: rgba(0, 240, 255, 0.1); border: 1px solid var(--system-blue); color: var(--system-blue); font-family: var(--system-font-mono); font-weight: 700; text-transform: uppercase; box-shadow: var(--system-glow-blue);">Simpan Target</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MAIN CONTENT (after ready)
+  ═══════════════════════════════════════════════ -->
+  <div *ngIf="!isReady" class="spinner-center" style="display: flex; justify-content: center; padding: 60px;">
+    <ion-spinner name="crescent" style="color: var(--system-blue); animation: blink-blue 1s infinite;"></ion-spinner>
+  </div>
+
+  <ng-container *ngIf="isReady">
+
+    <!-- ─── BULKING / CUTTING HERO ─────────────────── -->
+    <ng-container *ngIf="goalType !== 'recomposition'">
+      <div class="progress-hero system-card" style="margin: 16px 0 32px 0; padding: 32px 20px; text-align: center; border-color: rgba(0, 240, 255, 0.3); background: rgba(10, 11, 16, 0.9);">
+        <div class="weight-display" style="display: flex; justify-content: center; align-items: baseline; gap: 4px; margin-bottom: 8px;">
+          <span class="value system-number" style="font-size: clamp(40px, 12vw, 56px); color: var(--system-blue); text-shadow: var(--system-glow-blue); line-height: 1;">{{ currentWeight }}</span>
+          <span class="unit" style="font-family: var(--system-font-mono); color: rgba(255, 255, 255, 0.5); font-size: 16px;">kg</span>
+        </div>
+
+        <div class="target-badge" [class.cutting]="goalType === 'cutting'" style="display: inline-block; padding: 4px 12px; border-radius: 20px; background: rgba(0, 240, 255, 0.1); border: 1px solid var(--system-blue); color: var(--system-blue); font-family: var(--system-font-mono); font-size: 11px; text-transform: uppercase; margin-bottom: 24px;">
+          Target: {{ targetWeight }}kg
+        </div>
+
+        <div class="progress-track" style="height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden; position: relative;">
+          <div class="progress-fill"
+               [style.width]="progressPercentage + '%'"
+               [style.background]="progressGradient"
+               style="height: 100%; box-shadow: 0 0 10px currentColor;">
+          </div>
+        </div>
+
+        <div class="progress-labels" style="display: flex; justify-content: space-between; margin-top: 12px; font-family: var(--system-font-mono); font-size: 11px; font-weight: 700;">
+          <span class="start" style="color: rgba(255, 255, 255, 0.5);">{{ startWeight }}kg</span>
+          <span class="progress-hint" style="color: var(--system-blue); text-shadow: var(--system-glow-blue);">{{ progressLabel }}</span>
+          <span class="end" style="color: rgba(255, 255, 255, 0.8);">{{ targetWeight }}kg</span>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ─── RECOMPOSITION HERO ─────────────────────── -->
+    <ng-container *ngIf="goalType === 'recomposition'">
+      <div class="recomp-hero system-card" style="margin: 16px 0 32px 0; padding: 32px 20px; text-align: center; border-color: rgba(138, 43, 226, 0.3); background: rgba(10, 11, 16, 0.9);">
+        <div class="weight-display" style="display: flex; justify-content: center; align-items: baseline; gap: 4px; margin-bottom: 8px;">
+          <span class="value system-number" style="font-size: clamp(40px, 12vw, 56px); color: var(--system-purple); text-shadow: var(--system-glow-purple); line-height: 1;">{{ currentWeight }}</span>
+          <span class="unit" style="font-family: var(--system-font-mono); color: rgba(255, 255, 255, 0.5); font-size: 16px;">kg</span>
+        </div>
+        <p class="recomp-tagline" style="font-family: var(--system-font-mono); font-size: 11px; color: rgba(255, 255, 255, 0.6); margin-bottom: 24px; text-transform: uppercase;">Fokus ke konsistensi latihan lu.</p>
+
+        <div class="consistency-grid" style="display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; justify-content: center;">
+          <div class="dot"
+               *ngFor="let active of consistencyDots"
+               [class.active]="active"
+               style="aspect-ratio: 1; border-radius: 2px; background: rgba(255, 255, 255, 0.05); transition: all 0.3s;"
+               [style.background]="active ? 'var(--system-purple)' : 'rgba(255, 255, 255, 0.05)'"
+               [style.box-shadow]="active ? 'var(--system-glow-purple)' : 'none'">
+          </div>
+        </div>
+        <p class="grid-caption" style="font-family: var(--system-font-mono); font-size: 9px; color: rgba(255, 255, 255, 0.4); margin-top: 12px; text-transform: uppercase;">Log entry dalam 30 hari terakhir</p>
+      </div>
+    </ng-container>
+
+    <!-- ─── LOG WEIGHT ─────────────────────────────── -->
+    <h2 class="section-heading system-title-glow" style="margin-top: 32px; margin-bottom: 16px; font-size: 14px; text-transform: uppercase;">Catat Berat Badan</h2>
+    <div class="kinetic-card log-card system-card" style="margin: 0 0 32px 0; padding: 20px;">
+      <div class="card-body" style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="input-row">
+          <div class="input-container weight-input" style="display: flex; align-items: center; background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; padding: 8px 16px;">
+            <input type="number" [(ngModel)]="newWeightStr" placeholder="00.0" class="premium-input system-number" style="background: transparent; border: none; color: #fff; flex: 1; font-size: 24px; outline: none;">
+            <span class="suffix" style="font-family: var(--system-font-mono); color: rgba(255, 255, 255, 0.5); font-size: 14px;">kg</span>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-container note-input" style="display: flex; align-items: center; gap: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 12px 16px;">
+            <ion-icon name="document-text-outline" style="color: rgba(255, 255, 255, 0.5); font-size: 20px;"></ion-icon>
+            <input type="text" [(ngModel)]="newNote" placeholder="Tambah catatan (opsional)" class="premium-input" style="background: transparent; border: none; color: #fff; flex: 1; font-family: var(--system-font-mono); font-size: 12px; outline: none;">
+          </div>
+        </div>
+        <button class="kinetic-btn-primary log-btn system-title-glow" (click)="logWeight()" style="width: 100%; padding: 16px; border-radius: 8px; background: rgba(0, 240, 255, 0.1); border: 1px solid var(--system-blue); color: var(--system-blue); font-family: var(--system-font-mono); font-weight: 800; font-size: 14px; text-transform: uppercase; box-shadow: var(--system-glow-blue);">
+          Simpan Data
+        </button>
+      </div>
+    </div>
+
+    <!-- ─── SPRINT 3: DUAL-AXIS TRANSFORMATION CHART ── -->
+    <div class="chart-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-top: 32px; margin-bottom: 16px;">
+      <h2 class="section-heading system-title-glow" style="margin: 0; font-size: 14px; text-transform: uppercase;">Grafik Progres</h2>
+      <!-- Range tabs -->
+      <div class="range-tabs" style="display: flex; gap: 8px;">
+        <button
+          *ngFor="let r of ranges"
+          class="range-tab"
+          [class.active]="selectedRange === r"
+          (click)="onRangeChange(r)"
+          style="padding: 4px 12px; border-radius: 12px; font-family: var(--system-font-mono); font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.5); background: transparent; border: 1px solid rgba(255, 255, 255, 0.2); transition: all 0.2s;"
+          [style.background]="selectedRange === r ? 'rgba(0, 240, 255, 0.1)' : 'transparent'"
+          [style.color]="selectedRange === r ? 'var(--system-blue)' : 'rgba(255, 255, 255, 0.5)'"
+          [style.borderColor]="selectedRange === r ? 'var(--system-blue)' : 'rgba(255, 255, 255, 0.2)'"
+          [style.boxShadow]="selectedRange === r ? 'var(--system-glow-blue)' : 'none'">
+          {{ r }}
+        </button>
+      </div>
+    </div>
+
+    <div class="kinetic-card dual-chart-card system-card" style="margin: 0 0 32px 0; padding: 20px;">
+      <!-- Insight text -->
+      <div class="insight-bar" *ngIf="insightText" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px; background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 8px; margin-bottom: 20px;">
+        <ion-icon name="bulb-outline" class="insight-icon" style="color: var(--system-blue); font-size: 20px; filter: drop-shadow(0 0 5px var(--system-blue));"></ion-icon>
+        <span class="insight-text" style="font-family: var(--system-font-mono); font-size: 11px; color: rgba(255, 255, 255, 0.8); line-height: 1.4;">{{ insightText }}</span>
+      </div>
+
+      <!-- Legend -->
+      <div class="chart-legend" style="display: flex; gap: 16px; margin-bottom: 16px; font-family: var(--system-font-mono); font-size: 10px; color: rgba(255, 255, 255, 0.6); text-transform: uppercase;">
+        <div class="legend-item" style="display: flex; align-items: center; gap: 6px;">
+          <span class="legend-dot blue" style="width: 8px; height: 8px; border-radius: 50%; background: var(--system-purple); box-shadow: var(--system-glow-purple);"></span>
+          <span>Volume Latihan</span>
+        </div>
+        <div class="legend-item" style="display: flex; align-items: center; gap: 6px;">
+          <span class="legend-dot orange" style="width: 8px; height: 8px; border-radius: 50%; background: var(--system-blue); box-shadow: var(--system-glow-blue);"></span>
+          <span>Berat Tubuh</span>
+        </div>
+      </div>
+
+      <!-- Canvas -->
+      <div class="chart-container" style="position: relative; width: 100%; height: 220px;">
+        <canvas #dualChart></canvas>
+      </div>
+
+      <!-- Empty state -->
+      <div class="chart-empty" *ngIf="volumeTrend.length === 0 && bodyTrend.length === 0" style="text-align: center; padding: 40px 0;">
+        <ion-icon name="analytics-outline" style="font-size: 32px; color: rgba(255, 255, 255, 0.2); margin-bottom: 8px;"></ion-icon>
+        <p style="font-family: var(--system-font-mono); font-size: 11px; color: rgba(255, 255, 255, 0.4); text-transform: uppercase;">Belum ada data latihan.</p>
+      </div>
+    </div>
+    <!-- ─── END SPRINT 3 ────────────────────────────── -->
+
+    <h2 class="section-heading system-title-glow" style="margin-top: 32px; margin-bottom: 16px; font-size: 14px; text-transform: uppercase;">Histori Timbangan</h2>
+    <div class="history-feed" style="display: flex; flex-direction: column; gap: 12px; max-height: 420px; overflow-y: auto; padding-right: 4px;">
+      <div class="kinetic-card history-card system-card" *ngFor="let stat of history" style="margin: 0; padding: 16px;">
+        <div class="history-content" style="display: flex; align-items: center; gap: 16px;">
+          <div class="weight-box" [class.cutting-box]="goalType === 'cutting'"
+               [class.recomp-box]="goalType === 'recomposition'"
+               style="width: 60px; height: 60px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid rgba(0, 240, 255, 0.3); background: rgba(0, 240, 255, 0.05); box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.1);">
+            <span class="w-val system-number" style="font-size: 18px; color: #fff;">{{ stat.weight }}</span>
+            <span class="w-unit" style="font-family: var(--system-font-mono); font-size: 10px; color: rgba(255, 255, 255, 0.5);">kg</span>
+          </div>
+          <div class="details" style="flex: 1;">
+            <span class="date" style="font-family: var(--system-font-mono); font-size: 12px; font-weight: 700; color: #fff; text-transform: uppercase;">{{ stat.date | date:'EEE, MMM d, yyyy' }}</span>
+            <p class="note" *ngIf="stat.note" style="font-family: var(--system-font-mono); font-size: 11px; color: rgba(255, 255, 255, 0.6); margin-top: 4px; margin-bottom: 0;">{{ stat.note }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-feed" *ngIf="history.length === 0" style="text-align: center; padding: 40px;">
+        <div class="empty-icon-box" style="margin-bottom: 12px;">
+          <ion-icon name="scale-outline" style="font-size: 32px; color: rgba(255, 255, 255, 0.2);"></ion-icon>
+        </div>
+        <p style="font-family: var(--system-font-mono); font-size: 11px; color: rgba(255, 255, 255, 0.4); text-transform: uppercase;">Database kosong.</p>
+      </div>
+    </div>
+    
+    <div style="height: 130px;"></div>
+
+  </ng-container>
+
+</ion-content>

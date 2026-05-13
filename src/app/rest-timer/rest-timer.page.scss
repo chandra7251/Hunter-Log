@@ -1,0 +1,292 @@
+:host {
+  --rt-blue:   #00f0ff;
+  --rt-purple: #9b59ff;
+  --rt-gold:   #ffd700;
+  --rt-bg:     #0a0b10;
+  --rt-card:   rgba(255, 255, 255, 0.04);
+}
+
+/* ── PR Banner ──────────────────────────────────────────────── */
+.pr-banner {
+  position: relative;
+  width: 100%;
+  margin-bottom: 24px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(255, 215, 0, 0.1);
+  border: 1.5px solid var(--rt-gold);
+  box-shadow: 0 0 24px rgba(255, 215, 0, 0.3), 0 4px 20px rgba(0,0,0,0.5);
+  animation: pr-slide-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+
+  .pr-icon  { font-size: 22px; }
+  .pr-glow  { font-size: 22px; margin-left: auto; animation: pr-pulse 0.8s ease-in-out infinite alternate; }
+
+  .pr-text {
+    flex: 1;
+    .pr-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--rt-gold);
+      font-family: var(--system-font-mono, monospace);
+    }
+    .pr-sub {
+      font-size: 11px;
+      color: rgba(255,255,255,0.7);
+      font-family: var(--system-font-mono, monospace);
+      margin-top: 2px;
+    }
+  }
+}
+
+@keyframes pr-slide-in {
+  from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pr-pulse {
+  from { transform: scale(1); }
+  to   { transform: scale(1.2); }
+}
+
+.rest-header {
+  ion-toolbar { --background: transparent; }
+  .header-title {
+    font-family: var(--system-font-mono, 'Share Tech Mono', monospace);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--rt-blue);
+    text-shadow: 0 0 10px var(--rt-blue);
+  }
+}
+
+.rest-content { --background: var(--rt-bg); }
+
+.rest-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 24px calc(80px + env(safe-area-inset-bottom));
+  min-height: 100%;
+}
+
+/* ── Exercise label ─────────────────────────────────────────── */
+.exercise-label {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 24px;
+
+  .label-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--rt-blue);
+    opacity: 0.6;
+    font-family: var(--system-font-mono, monospace);
+    margin-bottom: 4px;
+  }
+  .exercise-name {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 4px;
+    font-family: var(--system-font-mono, monospace);
+  }
+  .set-info {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    font-family: var(--system-font-mono, monospace);
+  }
+}
+
+/* ── Timer ring ─────────────────────────────────────────────── */
+.timer-ring-wrap {
+  position: relative;
+  width: min(70vw, 260px);
+  height: min(70vw, 260px);
+  margin-bottom: 28px;
+
+  .ring-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.3));
+  }
+
+  .ring-progress {
+    transition: stroke-dashoffset 1s linear;
+    filter: drop-shadow(0 0 6px var(--rt-blue));
+    &.ring-done { stroke: var(--rt-gold); filter: drop-shadow(0 0 8px var(--rt-gold)); }
+  }
+}
+
+.timer-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-display {
+  font-family: var(--system-font-mono, 'Share Tech Mono', monospace);
+  font-size: clamp(42px, 12vw, 56px);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+
+  &.timer-done { color: var(--rt-gold); text-shadow: 0 0 20px var(--rt-gold); }
+
+  .timer-colon {
+    &.blink { animation: colon-blink 1s step-end infinite; }
+  }
+}
+
+.timer-status {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  font-family: var(--system-font-mono, monospace);
+  margin-top: 4px;
+  color: var(--rt-gold);
+  &.muted  { color: rgba(255,255,255,0.3); }
+  &.active { color: var(--rt-blue); }
+}
+
+/* ── Presets ────────────────────────────────────────────────── */
+.preset-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.preset-btn {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-family: var(--system-font-mono, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.5);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.12);
+  transition: all 0.2s;
+
+  &.active {
+    color: var(--rt-blue);
+    border-color: var(--rt-blue);
+    background: rgba(0,240,255,0.08);
+    box-shadow: 0 0 10px rgba(0,240,255,0.2);
+  }
+  &:disabled { opacity: 0.4; }
+}
+
+/* ── Controls ───────────────────────────────────────────────── */
+.control-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.ctrl-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 50px;
+  font-family: var(--system-font-mono, monospace);
+  font-weight: 700;
+  transition: all 0.2s;
+
+  ion-icon { font-size: 18px; }
+}
+
+.reset-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.5);
+  &:active { transform: scale(0.92); }
+}
+
+.main-btn {
+  padding: 14px 36px;
+  background: rgba(0,240,255,0.12);
+  border: 1.5px solid var(--rt-blue);
+  color: var(--rt-blue);
+  font-size: 15px;
+  box-shadow: 0 0 16px rgba(0,240,255,0.2);
+
+  &.stop {
+    background: rgba(244,67,54,0.1);
+    border-color: #f44336;
+    color: #f44336;
+    box-shadow: 0 0 16px rgba(244,67,54,0.2);
+  }
+  &:active { transform: scale(0.96); }
+}
+
+/* ── Divider ────────────────────────────────────────────────── */
+.divider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+
+  &::before, &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .divider-text {
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.3);
+    font-family: var(--system-font-mono, monospace);
+    letter-spacing: 2px;
+  }
+}
+
+/* ── Skills button ──────────────────────────────────────────── */
+.skills-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: rgba(155,89,255,0.08);
+  border: 1.5px solid rgba(155,89,255,0.4);
+  color: var(--rt-purple);
+  font-family: var(--system-font-mono, monospace);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  box-shadow: 0 0 20px rgba(155,89,255,0.15);
+  transition: all 0.2s;
+
+  ion-icon { font-size: 20px; }
+  span { flex: 1; text-align: center; }
+
+  &:active {
+    transform: scale(0.98);
+    background: rgba(155,89,255,0.15);
+  }
+}
+
+@keyframes colon-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}

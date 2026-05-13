@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hunter Log</string>
+    <string name="title_activity_main">Hunter Log</string>
+    <string name="package_name">com.chandra.hunterlog</string>
+    <string name="custom_url_scheme">com.chandra.hunterlog</string>
+</resources>

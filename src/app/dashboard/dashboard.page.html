@@ -1,0 +1,112 @@
+<ion-header class="ion-no-border premium-header">
+  <ion-toolbar color="transparent"></ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="header-container">
+    <div class="title-row">
+      <h1 class="giant-title">Status Player</h1>
+      <div class="streak-badge" *ngIf="consistencyStreak > 0">
+        🔥 Streak: {{ consistencyStreak }}
+      </div>
+    </div>
+    <p class="subtitle system-alert-text">Quest harian tersedia, waktunya bangun.</p>
+  </div>
+
+  <!-- PR Spotlight -->
+  <div class="pr-spotlight system-card" *ngIf="latestPR">
+    <div class="pr-content">
+      <div class="icon-pulse">
+        <ion-icon name="trophy"></ion-icon>
+      </div>
+      <div class="pr-details">
+        <span class="label">LEVEL UP!</span>
+        <h3 class="name">{{ latestPR.name }}</h3>
+      </div>
+      <div class="pr-weight system-number">{{ latestPR.weight }}kg</div>
+    </div>
+  </div>
+
+  <!-- Start Button -->
+  <div class="cta-container">
+    <button class="giant-start-btn" routerLink="/exercises" routerDirection="root">
+      <div class="btn-content">
+        <ion-icon name="flash" color="light"></ion-icon>
+        <span style="color: white;">Start Training</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- Weekly Volume Chart -->
+  <h2 class="section-heading">Statistik Raid Minggu Ini</h2>
+  <ion-card class="system-card chart-widget">
+    <div class="widget-header">
+      <h3>Akumulasi Kekuatan</h3>
+      <ion-icon name="trending-up" style="color: var(--system-blue);"></ion-icon>
+    </div>
+    <div class="chart-container">
+      <canvas #volumeChart></canvas>
+    </div>
+  </ion-card>
+
+  <!-- Body Progress Widget (Goal-Aware) -->
+  <h2 class="section-heading">{{ goalLabel }}</h2>
+  <ion-card class="system-card progress-widget" routerLink="/body-progress" routerDirection="root" button="true">
+    <div class="widget-content">
+      <div class="weight-header">
+        <span class="current system-number">{{ currentWeight ? currentWeight + 'kg' : '—' }}</span>
+        <span class="goal system-number">{{ goalTargetLabel }}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" [style.width]="bodyProgress + '%'" [style.background]="goalProgressGradient">
+        </div>
+      </div>
+      <p class="subtitle" *ngIf="goalType !== 'recomposition'">Tap untuk mencatat bobot tubuh</p>
+      <p class="subtitle" *ngIf="goalType === 'recomposition'">Konsistensi adalah kunci — tap untuk catat</p>
+    </div>
+  </ion-card>
+
+  <!-- Achievements Quick Card -->
+  <ion-card class="system-card achievements-nav-card" routerLink="/achievements" routerDirection="root" button="true">
+    <div class="ach-nav-content">
+      <div class="ach-nav-left">
+        <div class="ach-nav-icon"><ion-icon name="medal-outline"
+            style="font-size: 24px; color: var(--system-gold);"></ion-icon></div>
+        <div class="ach-nav-text">
+          <span class="ach-nav-title">Rank Saat Ini</span>
+          <span class="ach-nav-sub">Rank: {{ hunterRank }}</span>
+        </div>
+      </div>
+      <div class="ach-nav-right">
+        <div class="ach-unseen-badge" *ngIf="unseenAchievements > 0">{{ unseenAchievements }}</div>
+        <ion-icon name="chevron-forward" color="medium"></ion-icon>
+      </div>
+    </div>
+  </ion-card>
+
+  <!-- Recent Activity -->
+  <h2 class="section-heading">Aktivitas Terakhir</h2>
+  <div class="activity-feed">
+    <ion-card class="system-card activity-card" *ngFor="let act of recentActivity">
+      <div class="activity-content">
+        <div class="icon-box">
+          <ion-icon name="barbell-outline"></ion-icon>
+        </div>
+        <div class="details">
+          <h4>{{ act.exerciseNames }}</h4>
+          <span class="date">{{ act.day | date:'EEE, MMM d' }} · {{ act.setCount }} set</span>
+        </div>
+        <div class="volume-badge system-number">
+          {{ act.totalVolume | number }}<span class="unit">kg</span>
+        </div>
+      </div>
+    </ion-card>
+
+    <div class="empty-feed" *ngIf="recentActivity.length === 0">
+      <p style="color: var(--system-blue);">Belum ada latihan. Mulai sekarang!</p>
+    </div>
+  </div>
+
+  <div style="height: 130px;"></div>
+</ion-content>

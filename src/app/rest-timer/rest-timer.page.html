@@ -1,0 +1,97 @@
+<ion-header class="ion-no-border rest-header">
+  <ion-toolbar color="transparent">
+    <ion-title class="header-title">REST TIMER</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="rest-content">
+
+  <div class="rest-wrap">
+
+    <!-- PR Celebration Banner -->
+    <div class="pr-banner" *ngIf="showPRBanner">
+      <span class="pr-icon">⚡</span>
+      <div class="pr-text">
+        <div class="pr-title">PERSONAL RECORD!</div>
+        <div class="pr-sub">{{ exerciseName }} — rekor baru!</div>
+      </div>
+      <span class="pr-glow">🏆</span>
+    </div>
+
+    <!-- Exercise name + set info -->
+    <div class="exercise-label">
+      <div class="label-tag">SKILL TERLATIH</div>
+      <h2 class="exercise-name">{{ exerciseName }}</h2>
+      <div class="set-info" *ngIf="setInfo">{{ setInfo }}</div>
+    </div>
+
+    <!-- Timer ring -->
+    <div class="timer-ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 200 200">
+        <!-- Background track -->
+        <circle class="ring-track" cx="100" cy="100" r="85"
+          fill="none" stroke="rgba(0,240,255,0.08)" stroke-width="8"/>
+        <!-- Progress arc -->
+        <circle class="ring-progress" cx="100" cy="100" r="85"
+          fill="none" stroke="var(--rt-blue)" stroke-width="8"
+          stroke-linecap="round"
+          [style.stroke-dasharray]="534"
+          [style.stroke-dashoffset]="534 - (534 * progressPct / 100)"
+          [class.ring-done]="finished"
+          transform="rotate(-90 100 100)"/>
+        <!-- Glow dot at progress tip -->
+        <circle class="ring-dot" r="5" fill="var(--rt-blue)"
+          [style.opacity]="isRunning || finished ? '1' : '0'"
+          cx="100" cy="15"/>
+      </svg>
+
+      <!-- Timer display inside ring -->
+      <div class="timer-inner">
+        <div class="timer-display" [class.timer-done]="finished">
+          <span class="timer-min">{{ displayMinutes }}</span>
+          <span class="timer-colon" [class.blink]="isRunning">:</span>
+          <span class="timer-sec">{{ displaySeconds }}</span>
+        </div>
+        <div class="timer-status" *ngIf="finished">ISTIRAHAT SELESAI!</div>
+        <div class="timer-status muted" *ngIf="!finished && !isRunning">READY</div>
+        <div class="timer-status active" *ngIf="isRunning">ISTIRAHAT...</div>
+      </div>
+    </div>
+
+    <!-- Preset selector -->
+    <div class="preset-row">
+      <button
+        *ngFor="let p of presets"
+        class="preset-btn"
+        [class.active]="selectedPreset === p.value"
+        [disabled]="isRunning"
+        (click)="selectPreset(p.value)">
+        {{ p.label }}
+      </button>
+    </div>
+
+    <!-- Controls -->
+    <div class="control-row">
+      <button class="ctrl-btn reset-btn" (click)="resetTimer()" [disabled]="!isRunning && timerSeconds === selectedPreset && !finished">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </button>
+      <button class="ctrl-btn main-btn" (click)="toggleTimer()" [class.stop]="isRunning">
+        <ion-icon [name]="isRunning ? 'stop' : 'play'"></ion-icon>
+        <span>{{ isRunning ? 'STOP' : (finished ? 'ULANGI' : 'MULAI') }}</span>
+      </button>
+    </div>
+
+    <!-- Divider -->
+    <div class="divider">
+      <span class="divider-text">ATAU</span>
+    </div>
+
+    <!-- Go to skills button -->
+    <button class="skills-btn" (click)="goToSkills()">
+      <ion-icon name="barbell-outline"></ion-icon>
+      <span>Latih Skills Lain</span>
+      <ion-icon name="chevron-forward"></ion-icon>
+    </button>
+
+  </div>
+</ion-content>

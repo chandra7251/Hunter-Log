@@ -1,0 +1,99 @@
+<ion-header class="ion-no-border tut-header">
+  <ion-toolbar color="transparent">
+    <ion-buttons slot="end">
+      <button class="close-btn" (click)="close()">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="tut-content">
+  <div class="tut-wrap">
+
+    <!-- ── Progress bar ─────────────────────────────────────── -->
+    <div class="progress-track">
+      <div class="progress-fill" [style.width.%]="progress"></div>
+    </div>
+
+    <!-- ── Dot indicators ──────────────────────────────────── -->
+    <div class="dot-row">
+      <button
+        *ngFor="let s of slides; let i = index"
+        class="dot"
+        [class.active]="i === currentSlide"
+        (click)="goTo(i)">
+      </button>
+    </div>
+
+    <!-- ── Slide card ───────────────────────────────────────── -->
+    <div class="slide-card" [style.border-color]="slides[currentSlide].iconColor + '40'">
+
+      <!-- Glow backdrop -->
+      <div class="slide-glow" [style.background]="slides[currentSlide].accentGlow"></div>
+
+      <!-- Tag -->
+      <div class="slide-tag" [style.color]="slides[currentSlide].iconColor">
+        {{ slides[currentSlide].tag }}
+      </div>
+
+      <!-- Icon -->
+      <div class="slide-icon-wrap">
+        <div class="slide-icon"
+          [style.box-shadow]="'0 0 32px ' + slides[currentSlide].accentGlow">
+          <ion-icon [name]="slides[currentSlide].icon" style="font-size: 36px; color: currentColor;"></ion-icon>
+        </div>
+      </div>
+
+      <!-- Title + Subtitle -->
+      <div class="slide-titles">
+        <h1 class="slide-title" [style.color]="slides[currentSlide].iconColor">
+          {{ slides[currentSlide].title }}
+        </h1>
+        <div class="slide-subtitle">{{ slides[currentSlide].subtitle }}</div>
+      </div>
+
+      <!-- Description -->
+      <p class="slide-desc">{{ slides[currentSlide].desc }}</p>
+
+      <!-- Steps -->
+      <div class="steps-list" *ngIf="slides[currentSlide].steps.length > 0">
+        <div class="step-item" *ngFor="let step of slides[currentSlide].steps">
+          <ion-icon [name]="step.icon" class="step-icon" [style.color]="slides[currentSlide].iconColor"></ion-icon>
+          <span class="step-text">{{ step.text }}</span>
+        </div>
+      </div>
+
+      <!-- Tip -->
+      <div class="tip-box" *ngIf="slides[currentSlide].tip"
+        [style.border-color]="slides[currentSlide].iconColor + '50'">
+        <span class="tip-label" [style.color]="slides[currentSlide].iconColor"><ion-icon name="bulb"></ion-icon> TIP</span>
+        <span class="tip-text">{{ slides[currentSlide].tip }}</span>
+      </div>
+
+    </div>
+
+    <!-- ── Navigation ───────────────────────────────────────── -->
+    <div class="nav-row">
+
+      <button class="nav-btn prev-btn" (click)="prev()" [disabled]="isFirst">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </button>
+
+      <button class="nav-btn next-btn" (click)="next()" *ngIf="!isLast"
+        [style.background]="'rgba(' + hexToRgb(slides[currentSlide].iconColor) + ',0.12)'"
+        [style.border-color]="slides[currentSlide].iconColor"
+        [style.color]="slides[currentSlide].iconColor">
+        <span>Selanjutnya</span>
+        <ion-icon name="chevron-forward-outline"></ion-icon>
+      </button>
+
+      <button class="nav-btn done-btn" (click)="close()" *ngIf="isLast">
+        <ion-icon name="checkmark-outline"></ion-icon>
+        <span>Mulai Latihan</span>
+      </button>
+
+    </div>
+
+  </div>
+</ion-content>
